@@ -1,0 +1,1797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- black-translucent: the page runs full screen under the real
+         status bar, like a real app. With "default" iOS reserved a
+         solid bar above the page, which pushed the performer's home
+         screen screenshot down by that height — two clocks, icons
+         shifted, dock cropped. That alone was not enough: iOS still
+         launches a black-translucent web app with a viewport one
+         status bar shorter than the screen (100% / 100dvh resolve to
+         the short height), so the screenshot sat under a solid black
+         bar with its frozen clock peeking out and the dock pushed
+         off the bottom. The proven cure, from the performer's Home
+         app, is in the CSS below: size the document root itself to
+         100vh (the full screen height) from the very first paint,
+         which makes iOS grow the viewport to the full screen within
+         about a second of launch, while the note is showing. Then
+         the screenshot lines up 1:1 with the phone and the real
+         clock/battery sit over it. No web app manifest either: a
+         manifest's display:standalone can make iOS treat this as a
+         standalone app with a reserved status-bar strip instead of
+         full screen under the bar — the apple metas and touch icon
+         below are what Add to Home Screen uses. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Notes" />
+    <meta name="application-name" content="Notes" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="data:image/png;base64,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JQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQ9Xn2AZ7vdvs++wjATtfr19lHeKaP4zjOPsPTmH7gBdZkYM8nIOsPvMaatVkSgDX3AYywY3M2BGDHTQCzLFieDQEA4AHjA7AgwsBQ0/dnfAAAeIwAAEQJAECUAABEjQ/Amid5wDjT92d8AAB4zIYATI8wMNGC5dkQgMuKmwAG2bE5SwJw2XIfwPtbszar/g76bvrbPOBtrZn+u4UBAOAn9nwCAuBXBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAov4HqlyyiHzSm+kAAAAASUVORK5CYII=" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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JQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQ9Xn2AZ7vdvs++wjATtfr19lHeKaP4zjOPsPTmH7gBdZkYM8nIOsPvMaatVkSgDX3AYywY3M2BGDHTQCzLFieDQEA4AHjA7AgwsBQ0/dnfAAAeIwAAEQJAECUAABEjQ/Amid5wDjT92d8AAB4zIYATI8wMNGC5dkQgMuKmwAG2bE5SwJw2XIfwPtbszar/g76bvrbPOBtrZn+u4UBAOAn9nwCAuBXBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAov4HqlyyiHzSm+kAAAAASUVORK5CYII=" />
+    <title>Notes</title>
+    <script>
+      // Mark standalone before first paint, so the 100vh root sizing
+      // in the CSS applies from launch and iOS grows the viewport to
+      // the full screen while the note (or setup) is showing — long
+      // before any swipe up to the home screen. Rechecked on resize /
+      // pageshow in case the first read races the launch.
+      (function () {
+        function mark() {
+          try {
+            var standalone = window.navigator.standalone === true ||
+              window.matchMedia("(display-mode: standalone)").matches ||
+              window.matchMedia("(display-mode: fullscreen)").matches;
+            document.documentElement.classList.toggle("standalone", standalone);
+          } catch (e) { /* not standalone */ }
+        }
+        mark();
+        window.addEventListener("resize", mark);
+        window.addEventListener("orientationchange", function () { setTimeout(mark, 300); });
+        window.addEventListener("pageshow", mark);
+        setTimeout(mark, 300);
+        setTimeout(mark, 1000);
+        setTimeout(mark, 2500);
+      })();
+    </script>
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; overscroll-behavior: none; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none; -webkit-user-select: none;
+        background: #fff; color: #000;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      textarea { user-select: text; -webkit-user-select: text; font-family: inherit; }
+      button { font-family: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; min-height: 2rem; }
+      img { display: block; }
+      #app { position: relative; height: calc(100dvh - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); width: 100%; overflow: hidden; background: #fff; color: #000; }
+      .screen { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; background: #fff; color: #000; }
+      /* Swipe up from the note (or list) closes it to the fake home
+         screen, iOS-style. Vertical finger movement belongs to the
+         gesture, not to scrolling the short note. */
+      .swipeable, .note-area { touch-action: pan-x; }
+      .home-under { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+      .pt-safe { padding-top: max(env(safe-area-inset-top, 0px), 4px); }
+      .gold { color: #c7a008; }
+      .grey { color: #8e8e93; }
+      .icon-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; }
+      .home-bar { pointer-events: none; position: fixed; left: 0; right: 0; bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); z-index: 40; display: flex; height: 26px; align-items: flex-end; justify-content: center; }
+      .home-bar span { margin-bottom: 6px; height: 5px; width: 144px; border-radius: 999px; background: rgba(0,0,0,.7); }
+      /* Notes editor */
+      .notes-top { display: flex; align-items: center; justify-content: space-between; padding-left: 8px; padding-right: 8px; }
+      .back-btn { display: flex; align-items: center; gap: 2px; min-height: 44px; padding-right: 12px; font-size: 17px; }
+      .date-line { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #8e8e93; touch-action: none; -webkit-touch-callout: none; }
+      .note-area { width: 100%; flex: 1; resize: none; background: transparent; border: 0; outline: none; padding: 8px 20px 16px; font-size: 17px; line-height: 1.45; color: #000; }
+      .notes-tools { display: flex; align-items: center; justify-content: space-between; padding: 8px 28px 36px; }
+      /* Notes list */
+      .list-title { margin: 0; padding: 0 20px 8px; font-size: 34px; font-weight: 700; line-height: 1.15; }
+      .search-box { margin: 0 16px 12px; display: flex; align-items: center; gap: 6px; border-radius: 10px; background: rgba(118,118,128,.15); padding: 7px 10px; font-size: 17px; color: #8e8e93; }
+      .list-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #8e8e93; }
+      .list-foot { position: relative; display: flex; align-items: center; justify-content: center; padding: 8px 20px 40px; font-size: 13px; color: #8e8e93; }
+      .list-foot .icon-btn { position: absolute; right: 16px; }
+      /* Fake home screen: where a swipe up from Notes lands. Wallpaper,
+         status bar, icon grid and dock, drawn — the Notes icon reopens
+         the note, the rest are dummies. Same in light and dark mode,
+         like a real home screen. */
+      .screen.home-screen {
+        overflow: hidden; color: #fff;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+        background:
+          radial-gradient(120% 90% at 12% 0%, rgba(64,156,255,.55), transparent 55%),
+          radial-gradient(110% 80% at 92% 16%, rgba(191,90,242,.5), transparent 55%),
+          radial-gradient(130% 100% at 50% 112%, rgba(0,199,190,.45), transparent 60%),
+          linear-gradient(165deg, #1b2a6b 0%, #3b1d6e 48%, #0b3b5e 100%);
+      }
+      .status-bar { display: flex; align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top, 0px), 12px) 28px 2px; }
+      .status-time { font-size: 15px; font-weight: 600; letter-spacing: .2px; min-height: 0; }
+      .status-icons { display: flex; align-items: center; gap: 6px; }
+      .home-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); align-content: space-evenly; padding: 4px 20px 0; }
+      .app-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; padding: 2px 0; }
+      .app-icon { position: relative; display: block; width: min(60px, 14.5vw); aspect-ratio: 1; border-radius: 22.5%; box-shadow: 0 2px 9px rgba(0,0,0,.3); transition: transform .12s ease, filter .12s ease; }
+      .app-icon svg { display: block; width: 100%; height: 100%; border-radius: 22.5%; }
+      .app-cell:active .app-icon { transform: scale(.9); filter: brightness(.8); }
+      .app-label { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; line-height: 1.15; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+      .app-badge { position: absolute; top: -6px; right: -8px; z-index: 2; display: flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+      .home-dots { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 9px; }
+      .home-dots .dots { display: flex; gap: 7px; }
+      .home-dots .dots span { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.45); }
+      .home-dots .dots span.on { background: #fff; }
+      .home-search { display: flex; align-items: center; gap: 4px; border-radius: 999px; background: rgba(255,255,255,.3); padding: 3px 11px; font-size: 12px; font-weight: 500; color: #fff; }
+      .dock { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 12px; padding: 12px 10px; border-radius: 32px; background: rgba(255,255,255,.28); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+      .dock .app-cell { padding: 0; }
+      .home-bar.light span { background: rgba(255,255,255,.85); }
+      /* Performer's own home screen: their screenshot, full-bleed, with
+         an invisible tap spot where they marked their Notes icon. */
+      .screen.home-screen.custom-home { position: fixed; inset: 0; height: auto; padding: 0; background: #000; }
+      /* Bottom-anchored: if the viewport is ever shorter than the
+         screenshot (browser chrome), the dock stays put and the
+         screenshot's own status bar is what gets cropped. */
+      .custom-home-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+      /* The screenshot's frozen clock/battery, blurred into the
+         wallpaper so the phone's real status bar (drawn over the
+         page, full screen) is the only one that shows. Standalone
+         only: in a browser there is no real bar over the page, so
+         the screenshot's own is left sharp. */
+      .status-blur { display: none; pointer-events: none; position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+        height: calc(env(safe-area-inset-top, 0px) + 8px);
+        -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
+      .standalone .status-blur { display: block; }
+      /* Running from the Home Screen icon, the phone draws the real
+         status bar and home indicator over the page — the drawn
+         copies would double them. Keep the layout (and the invisible
+         clock tap for reset), hide the ink. */
+      .standalone .status-time, .standalone .status-icons { visibility: hidden; }
+      .standalone .home-bar { display: none; }
+      /* Full-screen sizing, the Home app's proven recipe: iOS
+         launches a black-translucent web app with a viewport one
+         status bar shorter than the screen, and 100% / 100dvh
+         resolve to that short height — a solid black bar over the
+         page, the home screen screenshot shifted down, its frozen
+         clock peeking out under the real one, dock pushed off the
+         bottom. Sizing the document root itself to 100vh (the full
+         screen height) makes iOS grow the viewport to the full
+         screen within about a second of launch. The ancestors are
+         unclipped for the same reason: WebKit clips fixed
+         descendants of a clipped ancestor to the short viewport, so
+         #app gets visible overflow and the fixed full-screen layers
+         take 100vh with bottom released rather than inset:0's short
+         height. #app itself stays on 100dvh — once the viewport has
+         grown that is the full height too, and it keeps the note's
+         existing behaviour when the keyboard comes up. Screens
+         already pad for the safe areas themselves, so the body's
+         bottom padding (for the Muse shell, which standalone never
+         has) goes too. */
+      html.standalone, html.standalone body { height: 100vh; }
+      html.standalone body { padding-bottom: 0; }
+      html.standalone #app { height: 100dvh; overflow: visible; }
+      html.standalone .home-under { overflow: visible; }
+      html.standalone .screen.home-screen.custom-home,
+      html.standalone .screen.black-screen,
+      html.standalone .mark-sheet,
+      html.standalone .sheet { height: 100vh; bottom: auto; }
+      .custom-notes-tap { position: absolute; z-index: 2; width: 88px; height: 100px; transform: translate(-50%, -50%); border-radius: 24px; }
+      /* Reveal: pure black while the song plays — no YouTube page, no
+         artwork, no title. Tap toggles pause/resume invisibly;
+         triple-tap (or long-press) the top-left corner resets. */
+      .screen.black-screen { position: fixed; inset: 0; height: auto; background: #000; color: #000; }
+      .black-tap { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
+      .black-reset-tap { position: absolute; top: 0; left: 0; z-index: 1; width: 38%; height: 64px; background: transparent; }
+      .custom-reset-tap { position: absolute; top: 0; left: 0; z-index: 1; width: 38%; height: 56px; }
+      .home-file { display: none; }
+      /* Marking overlay: tap the Notes icon in the screenshot. */
+      .mark-sheet { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #000; }
+      .mark-sheet > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+      .mark-sheet .status-blur { z-index: 2; }
+      .mark-tap { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .mark-ring { pointer-events: none; position: absolute; z-index: 3; width: 78px; height: 78px; transform: translate(-50%, -50%); border: 3px solid #ffd60a; border-radius: 24px; box-shadow: 0 0 0 2px rgba(0,0,0,.45), 0 4px 18px rgba(0,0,0,.5); }
+      .mark-ring::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 999px; background: #ffd60a; box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
+      .mark-head { pointer-events: none; position: absolute; z-index: 4; top: max(env(safe-area-inset-top, 0px), 12px); left: 16px; right: 104px; border-radius: 16px; background: rgba(0,0,0,.72); padding: 12px 16px; color: #fff; font-size: 15px; line-height: 1.4; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+      .mark-head b { display: block; font-size: 17px; padding-bottom: 2px; }
+      .mark-cancel { position: absolute; z-index: 4; top: max(env(safe-area-inset-top, 0px), 12px); right: 16px; width: 76px; border-radius: 999px; background: rgba(0,0,0,.72); padding: 12px 0; color: #fff; font-size: 15px; font-weight: 600; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+      /* YouTube */
+      .yt-head { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 8px 12px; padding-top: max(env(safe-area-inset-top, 0px), 8px); }
+      .yt-logo { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; }
+      .yt-logo b { font-family: Roboto, -apple-system, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.5px; color: #000; }
+      .yt-head-icons { display: flex; align-items: center; gap: 4px; color: #000; }
+      .yt-head-icons button { position: relative; display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 999px; }
+      .yt-head-icons button:active { background: rgba(0,0,0,.05); }
+      .bell-badge { position: absolute; right: 4px; top: 4px; border-radius: 999px; background: #c00; padding: 0 4px; font-size: 9px; font-weight: 600; line-height: 12px; color: #fff; }
+      .avatar-p { margin-left: 4px; display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 999px; background: #5e35b1; font-size: 14px; font-weight: 500; color: #fff; }
+      .scroll { flex: 1; overflow-y: auto; padding-bottom: 48px; -webkit-overflow-scrolling: touch; }
+      .player { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+      .player-btn { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .player-btn img.art { width: 100%; height: 100%; object-fit: cover; }
+      .player-fallback { display: flex; height: 100%; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(135deg, #263238, #37474f, #102027); color: rgba(255,255,255,.85); }
+      .player-grad { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(to top, rgba(0,0,0,.6), transparent); }
+      .flash { pointer-events: none; position: absolute; left: 50%; top: 50%; display: flex; width: 64px; height: 64px; margin: -32px 0 0 -32px; align-items: center; justify-content: center; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; animation: icon-flash .45s ease-out forwards; }
+      .time-label { pointer-events: none; position: absolute; bottom: 12px; left: 12px; font-size: 12px; font-weight: 500; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+      .eq { pointer-events: none; position: absolute; bottom: 12px; right: 12px; display: flex; height: 16px; align-items: flex-end; gap: 3px; }
+      .eq span { width: 3px; height: 16px; transform-origin: bottom; border-radius: 2px; background: rgba(255,255,255,.9); }
+      .seek { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; height: 24px; width: 100%; align-items: flex-end; }
+      .seek-track { position: relative; height: 3px; width: 100%; background: rgba(255,255,255,.3); }
+      .seek-fill { position: absolute; left: 0; top: 0; height: 100%; background: #ff0033; }
+      .seek-dot { position: absolute; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%); border-radius: 999px; background: #ff0033; }
+      .watch-body { padding: 12px 12px 0; }
+      .watch-title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
+      .watch-meta { margin: 0; padding-top: 4px; font-size: 13px; color: #606060; }
+      .watch-meta b { font-weight: 500; color: #000; }
+      .channel-row { display: flex; align-items: center; gap: 12px; padding-top: 12px; }
+      .channel-avatar { display: flex; width: 36px; height: 36px; flex: none; align-items: center; justify-content: center; border-radius: 999px; font-size: 15px; font-weight: 500; color: #fff; touch-action: none; -webkit-touch-callout: none; }
+      .channel-name { min-width: 0; flex: 1; line-height: 1.25; }
+      .channel-name .n { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .channel-name .s { font-size: 12px; color: #606060; }
+      .subscribe { border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 500; background: #000; color: #fff; }
+      .subscribe.on { background: rgba(0,0,0,.1); color: #000; }
+      .actions-row { display: flex; gap: 8px; overflow-x: auto; padding-top: 12px; scrollbar-width: none; }
+      .actions-row::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+      .pill { display: flex; flex: none; align-items: center; gap: 6px; border-radius: 999px; background: rgba(0,0,0,.06); padding: 8px 14px; font-size: 14px; font-weight: 500; }
+      .pill-group { display: flex; flex: none; align-items: center; overflow: hidden; border-radius: 999px; background: rgba(0,0,0,.06); }
+      .pill-group button { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; padding: 8px 12px; }
+      .pill-group .sep { width: 1px; height: 20px; background: rgba(0,0,0,.15); }
+      .comments-box { margin-top: 16px; display: block; width: 100%; border-radius: 12px; background: rgba(0,0,0,.05); padding: 10px 12px; text-align: left; }
+      .comments-box .h { font-size: 14px; font-weight: 600; }
+      .comments-box .h span { font-weight: 400; color: #606060; }
+      .comments-box .first { margin-top: 6px; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.35; }
+      .mini-avatar { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 999px; background: #00838f; font-size: 11px; font-weight: 500; color: #fff; }
+      .comment-list { padding: 16px 4px 0; }
+      .comment { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+      .comment .av { display: flex; width: 32px; height: 32px; flex: none; align-items: center; justify-content: center; border-radius: 999px; font-size: 13px; font-weight: 500; color: #fff; }
+      .comment .u { font-size: 12px; color: #606060; }
+      .comment .t { font-size: 14px; line-height: 1.35; }
+      .comment .l { display: flex; align-items: center; gap: 4px; padding-top: 4px; font-size: 12px; color: #606060; }
+      .upnext-h { margin: 0; padding: 20px 0 4px; font-size: 16px; font-weight: 600; }
+      .upnext-item { display: flex; width: 100%; align-items: flex-start; gap: 10px; padding: 8px 0; text-align: left; }
+      .thumb { position: relative; width: 160px; flex: none; overflow: hidden; border-radius: 8px; background: #000; }
+      .thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+      .thumb .noart { display: flex; width: 100%; aspect-ratio: 16 / 9; align-items: center; justify-content: center; color: rgba(255,255,255,.8); }
+      .dur { position: absolute; bottom: 4px; right: 4px; border-radius: 4px; background: rgba(0,0,0,.8); padding: 1px 4px; font-size: 11px; font-weight: 500; color: #fff; }
+      .upnext-text { min-width: 0; flex: 1; line-height: 1.35; }
+      .upnext-text .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; font-weight: 500; }
+      .upnext-text .m { display: block; padding-top: 2px; font-size: 12px; color: #606060; }
+      .toast { position: fixed; left: 0; right: 0; bottom: 48px; z-index: 50; display: flex; justify-content: center; }
+      .toast span { border-radius: 8px; background: #212121; padding: 10px 16px; font-size: 14px; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+      /* Feed */
+      .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 12px; scrollbar-width: none; }
+      .chip { flex: none; border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 500; background: rgba(0,0,0,.06); }
+      .chip.on { background: #000; color: #fff; }
+      .feed-item { display: block; width: 100%; padding: 8px 0 20px; text-align: left; }
+      .feed-thumb { position: relative; display: block; background: #000; }
+      .feed-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+      .feed-thumb .noart { display: flex; width: 100%; aspect-ratio: 16 / 9; align-items: center; justify-content: center; color: rgba(255,255,255,.8); }
+      .feed-thumb .dur { bottom: 8px; right: 8px; font-size: 12px; }
+      .feed-meta { display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 0; }
+      .feed-meta .av { display: flex; width: 36px; height: 36px; flex: none; align-items: center; justify-content: center; border-radius: 999px; font-size: 15px; font-weight: 500; color: #fff; }
+      .feed-meta .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; font-weight: 500; line-height: 1.35; }
+      .feed-meta .m { display: block; padding-top: 2px; font-size: 13px; color: #606060; }
+      .skel { padding: 8px 0 20px; }
+      .skel .a { width: 100%; aspect-ratio: 16 / 9; background: rgba(0,0,0,.1); animation: pulse 1.2s ease-in-out infinite; }
+      .skel .b, .skel .c { height: 16px; margin: 12px 12px 0; border-radius: 4px; background: rgba(0,0,0,.1); animation: pulse 1.2s ease-in-out infinite; }
+      .skel .c { height: 12px; margin-top: 8px; }
+      /* Splash */
+      .splash { display: flex; height: 100%; align-items: center; justify-content: center; background: #fff; }
+      .splash > div { animation: splash-in .35s ease-out; }
+      /* Setup & guide */
+      .sheet { position: fixed; inset: 0; overflow-y: auto; background: #fff; color: #000; padding: 0 20px 64px; padding-top: max(env(safe-area-inset-top, 0px), 4px); -webkit-overflow-scrolling: touch; }
+      .sheet.setup { z-index: 70; } .sheet.guide { z-index: 60; }
+      .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+      .sheet-head h2 { margin: 0; font-size: 22px; font-weight: 700; }
+      .close-btn { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 999px; background: rgba(0,0,0,.06); font-size: 18px; }
+      .sheet .body { font-size: 15px; line-height: 1.55; }
+      .sheet section { margin-bottom: 20px; }
+      .sheet h3 { margin: 0; padding-bottom: 4px; font-size: 15px; font-weight: 600; }
+      .sheet p { margin: 0 0 12px; }
+      .sheet ol, .sheet ul { margin: 0; padding-left: 20px; }
+      .sheet li { margin-bottom: 6px; }
+      .big-btn { width: 100%; border-radius: 12px; background: #000; padding: 16px; font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 12px; }
+      .big-btn.alt { background: rgba(0,0,0,.06); color: #000; padding: 12px; font-size: 15px; }
+      .text-btn { width: 100%; padding: 8px; font-size: 15px; font-weight: 500; color: #737373; }
+      .dim { font-size: 14px; color: #737373; }
+      .delay-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 16px; }
+      .delay-text { min-width: 0; flex: 1; }
+      .delay-label { font-size: 15px; font-weight: 600; padding-bottom: 2px; }
+      .stepper { display: flex; flex: none; align-items: stretch; overflow: hidden; border-radius: 10px; background: rgba(118,118,128,.16); }
+      .stepper button { width: 46px; min-height: 44px; font-size: 22px; line-height: 1; }
+      .stepper button:active { background: rgba(118,118,128,.28); }
+      .stepper button:disabled { opacity: .3; }
+      .stepper-value { display: flex; align-items: center; justify-content: center; min-width: 64px; padding: 0 4px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; border-left: 1px solid rgba(118,118,128,.25); border-right: 1px solid rgba(118,118,128,.25); }
+      @keyframes eq-bounce { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+      @keyframes artwork-drift { 0% { transform: scale(1.08) translate(0,0); } 50% { transform: scale(1.16) translate(-1.5%,1.5%); } 100% { transform: scale(1.08) translate(0,0); } }
+      @keyframes icon-flash { from { opacity: .9; transform: scale(.8); } to { opacity: 0; transform: scale(1.5); } }
+      @keyframes splash-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+      @media (prefers-reduced-motion: reduce) { .eq span, .art-drift { animation: none !important; } }
+      @media (prefers-color-scheme: dark) {
+        body, #app, .screen, .splash { background: #000; color: #fff; }
+        .gold { color: #ffd60a; }
+        .note-area { color: #fff; }
+        .home-bar span { background: rgba(255,255,255,.75); }
+        .search-box { background: rgba(118,118,128,.3); }
+        .yt-head { background: #000; }
+        .yt-logo b, .yt-head-icons { color: #fff; }
+        .yt-head-icons button:active { background: rgba(255,255,255,.1); }
+        .watch-meta, .channel-name .s, .comment .u, .comment .l, .upnext-text .m, .feed-meta .m { color: #aaa; }
+        .watch-meta b { color: #fff; }
+        .subscribe { background: #fff; color: #000; }
+        .subscribe.on { background: rgba(255,255,255,.15); color: #fff; }
+        .pill, .pill-group, .chip { background: rgba(255,255,255,.1); }
+        .pill-group .sep { background: rgba(255,255,255,.2); }
+        .comments-box { background: rgba(255,255,255,.1); }
+        .comments-box .h span { color: #aaa; }
+        .chip.on { background: #fff; color: #000; }
+        .skel .a, .skel .b, .skel .c { background: rgba(255,255,255,.1); }
+        .toast span { background: #fff; color: #000; }
+        .sheet { background: #111; color: #fff; }
+        .close-btn { background: rgba(255,255,255,.1); }
+        .big-btn { background: #fff; color: #000; }
+        .big-btn.alt { background: rgba(255,255,255,.1); color: #fff; }
+        .stepper { background: rgba(118,118,128,.3); }
+        .stepper button:active { background: rgba(118,118,128,.45); }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="audio" preload="auto" aria-hidden="true"></audio>
+    <div id="app"></div>
+    <script>
+      // Standalone Notes Song. The routine: the spectator types a song,
+      // deletes it, and turns the phone face down. Deleting arms the
+      // reveal — or the performer arms it with a secret tap on the
+      // checklist icon in the note's bottom toolbar (nothing shows).
+      // Swiping up from the note then closes it to a fake home screen
+      // (drawn, or the performer's own screenshot if they added one in
+      // the hidden guide/setup, with their Notes icon marked), still
+      // armed; either way a sustained face-down starts the
+      // song-delay countdown
+      // (performer-set, 1-15 seconds, default 5), then the song starts
+      // playing behind a pure black screen while the phone is still
+      // face down, so it is already playing when they pick it up —
+      // and picking it up shows nothing but black. No server: the song
+      // lookup is a direct browser fetch (the iTunes Search API is
+      // CORS-open) and nothing typed is stored anywhere.
+      "use strict";
+
+      // Opened from the Home Screen icon the page is full screen and
+      // the phone draws its real status bar / home indicator over it;
+      // the CSS uses this class to hide the drawn copies and to blur
+      // the frozen status bar inside the performer's screenshot.
+      var IS_STANDALONE = false;
+      try {
+        IS_STANDALONE = window.navigator.standalone === true ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches;
+      } catch (e) { /* not standalone */ }
+      if (IS_STANDALONE) document.documentElement.classList.add("standalone");
+
+      var FACE_DOWN_NZ = -0.65, FACE_UP_NZ = -0.2;
+      var FACE_DOWN_HOLD_MS = 400, FACE_UP_HOLD_MS = 300;
+      // Song delay: how long the phone stays face down before the song
+      // starts. Set with the - / + stepper in the performer guide (and
+      // the setup screen), 1-15 seconds, default 5, remembered on this
+      // copy of the app so it only needs setting once.
+      var DELAY_MIN_SEC = 1, DELAY_MAX_SEC = 15, DELAY_DEFAULT_SEC = 5;
+      var revealDelaySec = loadRevealDelay();
+      function loadRevealDelay() {
+        try {
+          var v = parseInt(localStorage.getItem("notes-song-delay"), 10);
+          if (isFinite(v)) return Math.min(DELAY_MAX_SEC, Math.max(DELAY_MIN_SEC, v));
+        } catch (e) { /* storage unavailable: fall back to the default */ }
+        return DELAY_DEFAULT_SEC;
+      }
+      function setRevealDelay(sec) {
+        revealDelaySec = Math.min(DELAY_MAX_SEC, Math.max(DELAY_MIN_SEC, sec));
+        try { localStorage.setItem("notes-song-delay", String(revealDelaySec)); } catch (e) {}
+        render();
+      }
+      function delayWords() {
+        return revealDelaySec + (revealDelaySec === 1 ? " second" : " seconds");
+      }
+      // Performer's own home screen: a screenshot of their real one,
+      // chosen in the hidden guide/setup, with the spot of their Notes
+      // icon marked by tapping it. Saved on this copy (like the song
+      // delay) so it only needs setting up once; swipe-up then lands
+      // on their actual screen and tapping that spot reopens the note.
+      var homeImg = null, homePos = null, pendingHomeImg = null, markPos = null;
+      var homeMsg = "", homePicking = false, markSaving = false;
+      (function loadHome() {
+        try {
+          var img = localStorage.getItem("notes-song-home-img");
+          var pos = JSON.parse(localStorage.getItem("notes-song-home-pos") || "null");
+          if (img && pos && isFinite(pos.x) && isFinite(pos.y)) { homeImg = img; homePos = pos; }
+        } catch (e) { /* storage unavailable: drawn home screen it is */ }
+      })();
+      function saveHomeConfig() {
+        try {
+          if (homeImg && homePos) {
+            localStorage.setItem("notes-song-home-img", homeImg);
+            localStorage.setItem("notes-song-home-pos", JSON.stringify(homePos));
+          } else {
+            localStorage.removeItem("notes-song-home-img");
+            localStorage.removeItem("notes-song-home-pos");
+          }
+          return true;
+        } catch (e) { return false; }
+      }
+      var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+      var BAD_WORDS = ["karaoke","tribute","live","remix","cover","unplugged","acoustic","instrumental","sped","slowed","reverb","8-bit","lullaby","workout","originally performed","made famous","in the style of"];
+      var POPULAR_TERMS = ["Adele Hello","Ed Sheeran Shape of You","Queen Bohemian Rhapsody","Dua Lipa Levitating","The Weeknd Blinding Lights","ABBA Dancing Queen","Michael Jackson Billie Jean","Oasis Wonderwall"];
+      var COMMENTS = [
+        { user: "@musiclover92", text: "This never gets old. Absolute classic.", likes: "12K" },
+        { user: "@vinyl.days", text: "They don't make them like this anymore.", likes: "8.4K" },
+        { user: "@soulful.sounds", text: "Heard this live once and the whole place was singing along.", likes: "5.1K" },
+        { user: "@retro.kid", text: "My parents played this constantly. Now I get it.", likes: "3.7K" }
+      ];
+      var AVATAR_COLORS = ["#7b1fa2","#1565c0","#2e7d32","#c62828","#ef6c00","#00838f","#4527a0","#ad1457"];
+
+      // nz is the screen's up/down component: +1 flat face up, -1 flat
+      // face down, near 0 held upright, whichever way it was flipped.
+      function screenNormalZ(beta, gamma) {
+        if (beta === null || gamma === null) return null;
+        return Math.cos(beta * Math.PI / 180) * Math.cos(gamma * Math.PI / 180);
+      }
+      function norm(s) {
+        return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+      }
+      function tokens(s) { return norm(s).split(" ").filter(function (t) { return t.length > 1; }); }
+      function hashCode(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0; return h; }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function scoreTrack(typed, artist, title, collection) {
+        var tt = tokens(typed), at = tokens(artist), ti = tokens(title);
+        var hay = norm(artist + " " + title), score = 0;
+        tt.forEach(function (t) {
+          if (at.indexOf(t) >= 0) score += 3;
+          else if (ti.indexOf(t) >= 0) score += 3;
+          else if (hay.indexOf(t) >= 0) score += 1.5;
+          else if (at.some(function (a) { return a.indexOf(t) === 0 || t.indexOf(a) === 0; })) score += 1;
+          else if (ti.some(function (a) { return a.indexOf(t) === 0 || t.indexOf(a) === 0; })) score += 1;
+        });
+        if (tt.length > 1 && hay.indexOf(norm(typed)) >= 0) score += 5;
+        var typedNorm = " " + norm(typed) + " ";
+        var full = norm(artist + " " + title + " " + collection);
+        BAD_WORDS.forEach(function (bad) {
+          if (full.indexOf(bad) >= 0 && typedNorm.indexOf(" " + bad + " ") < 0 && typedNorm.indexOf(bad) < 0) score -= 7;
+        });
+        if (/\b(feat|ft)\b/.test(norm(title)) && typedNorm.indexOf(" feat ") < 0) score -= 1;
+        return score;
+      }
+      function lookupSongs(term, limit) {
+        var url = "https://itunes.apple.com/search?term=" + encodeURIComponent(term) + "&entity=song&limit=" + (limit || 12) + "&country=GB";
+        return fetch(url).then(function (res) {
+          if (!res.ok) throw new Error("lookup " + res.status);
+          return res.json();
+        }).then(function (data) {
+          var scored = [];
+          (data.results || []).forEach(function (r) {
+            if (!r.previewUrl || !r.artistName || !r.trackName) return;
+            scored.push({
+              score: scoreTrack(term, r.artistName, r.trackName, r.collectionName || ""),
+              track: {
+                id: r.trackId || Math.abs(hashCode(r.artistName + r.trackName)),
+                artist: r.artistName, title: r.trackName,
+                artwork: (r.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
+                preview: r.previewUrl, durationMs: r.trackTimeMillis || 210000,
+                releaseDate: r.releaseDate || ""
+              }
+            });
+          });
+          scored.sort(function (a, b) { return b.score - a.score; });
+          var seen = {}, out = [];
+          scored.forEach(function (x) {
+            if (x.score <= 0) return;
+            var key = norm(x.track.artist + " " + x.track.title);
+            if (seen[key]) return;
+            seen[key] = 1; out.push(x.track);
+          });
+          return out;
+        });
+      }
+      // Deterministic dressing (views, likes, age) so repeat opens agree.
+      function trimNum(n) { return n >= 100 ? String(Math.round(n)) : n.toFixed(1).replace(/\.0$/, ""); }
+      function fmtCount(n) {
+        if (n >= 1e9) return trimNum(n / 1e9) + "B";
+        if (n >= 1e6) return trimNum(n / 1e6) + "M";
+        if (n >= 1e3) return trimNum(n / 1e3) + "K";
+        return String(n);
+      }
+      function viewsFor(t) {
+        var h = Math.abs(hashCode(t.id + "-" + t.artist + "-" + t.title));
+        var age = Math.max(0, (Date.now() - Date.parse(t.releaseDate || "")) / (365.25 * 864e5));
+        return Math.round((400000 + (h % 900) * 1000000) * (1 + Math.min(age, 40) / 6));
+      }
+      function likesFor(t) { return Math.round(viewsFor(t) / 87); }
+      function subsFor(artist) { return fmtCount(280000 + (Math.abs(hashCode(artist)) % 420) * 100000) + " subscribers"; }
+      function ageLabel(d) {
+        var t = Date.parse(d);
+        if (!isFinite(t)) return "3 years ago";
+        var days = Math.max(1, Math.floor((Date.now() - t) / 864e5));
+        if (days < 30) return days + (days === 1 ? " day" : " days") + " ago";
+        if (days < 365) { var m = Math.floor(days / 30); return m + (m === 1 ? " month" : " months") + " ago"; }
+        var y = Math.floor(days / 365); return y + (y === 1 ? " year" : " years") + " ago";
+      }
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec)), m = Math.floor(s / 60), r = s % 60;
+        if (m >= 60) return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+        return m + ":" + String(r).padStart(2, "0");
+      }
+      function avatarColor(name) { return AVATAR_COLORS[Math.abs(hashCode(name)) % AVATAR_COLORS.length]; }
+
+      // Icons (drawn, no emoji).
+      function svg(size, inner, cls) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" aria-hidden="true"' + (cls ? ' style="' + cls + '"' : "") + ">" + inner + "</svg>";
+      }
+      var I = {
+        chev: function (s) { return svg(s || 22, '<path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'); },
+        shareBox: svg(22, '<path d="M12 3v12M8 6.5 12 2.5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+        ellipsis: svg(22, '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><circle cx="7.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16.5" cy="12" r="1.3" fill="currentColor"/>'),
+        checklist: svg(24, '<circle cx="5" cy="7" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="m3.8 7 .9.9 1.6-1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="5" cy="16.5" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 7h9M10.5 16.5h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'),
+        camera: svg(24, '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.6-2.2h5.8L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.7"/>'),
+        pencil: svg(24, '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.5 6.5 3 3" stroke="currentColor" stroke-width="1.7"/>'),
+        compose: svg(24, '<path d="M13.5 5.5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19.5h11a1.5 1.5 0 0 0 1.5-1.5v-7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.8 4.2a1.9 1.9 0 0 1 2.7 2.7l-7.3 7.3-3.4.7.7-3.4 7.3-7.3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'),
+        search: function (s) { return svg(s || 22, '<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'); },
+        bell: svg(22, '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+        play: function (s) { return svg(s || 28, '<path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/>'); },
+        pause: function (s) { return svg(s || 28, '<rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/>'); },
+        thumb: function (down, filled, s) {
+          return svg(s || 20, '<path d="M7 11v9H4.5A.5.5 0 0 1 4 19.5v-8A.5.5 0 0 1 4.5 11H7Zm0 0 4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 10h5.4a2 2 0 0 1 2 2.4l-1 5.6a2 2 0 0 1-2 1.6H7" fill="' + (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>', down ? "transform:rotate(180deg)" : "");
+        },
+        shareArrow: svg(20, '<path d="M13 5.5 20 12l-7 6.5v-4C7 14.5 4.5 16 3 19c0-6 3.5-10.5 10-11V5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'),
+        save: function (filled) { return svg(20, '<path d="M6.5 4h11v16l-5.5-4-5.5 4V4Z" fill="' + (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'); },
+        music: function (s) { return svg(s || 44, '<path d="M9 18.5V6l10-2v11.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/>'); }
+      };
+      function ytLogo() {
+        return '<span class="yt-logo" aria-hidden="true"><svg height="20" viewBox="0 0 28 20" aria-hidden="true"><rect x="0" y="1" width="28" height="18" rx="4.5" fill="#FF0033"/><path d="M11.5 6v8l7-4-7-4Z" fill="#fff"/></svg><b>YouTube</b></span>';
+      }
+
+      // ---- state ----
+      var app = document.getElementById("app");
+      var audio = document.getElementById("audio");
+      var S = {
+        screen: "note", noteText: "", current: null, tracks: [],
+        fallbackTitle: "", feedTracks: [], feedLoading: false,
+        playing: false, elapsed: 0, flash: null,
+        liked: false, disliked: false, saved: false, subscribed: false,
+        commentsOpen: false, toast: "", guideOpen: false, setupOpen: false, markOpen: false,
+        armed: false, motion: "unknown"
+      };
+      var capture = "", prevLen = 0, cleared = false;
+      var cache = {}, inflight = {};
+      var prefetchTimer, splashTimer, toastTimer, flashTimer;
+      var tapCounts = {}, longPressTimer, longPressedAt = 0;
+      // Face-down refs: orientation events fire many times a second and
+      // must never re-render the note mid-performance.
+      var armedRef = false, faceDownSince = 0, faceUpSince = 0;
+      var countdownTimer, countdownActive = false, simulated = false;
+      var sensor = { nz: null, at: 0 }, setupDismissed = false;
+      var pickedUp = false, audioUnlocked = false, audioBlocked = false;
+      // Swipe-up-to-home refs: the drag follows the finger, revealing
+      // the fake home screen underneath, then either settles there or
+      // snaps back. Armed state is untouched either way.
+      var swipe = null, homeUnder = null, suppressClickUntil = 0;
+      var lastVolume = 1, programmaticVolume = false, wakeLock = null;
+
+      function appName() { return "Notes"; } // the reveal is a black screen, so the title never gives anything away
+      function syncTitle() {
+        document.title = appName();
+        var a = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (a) a.setAttribute("content", appName());
+        var b = document.querySelector('meta[name="application-name"]');
+        if (b) b.setAttribute("content", appName());
+      }
+      // Deliberately no web app manifest: a manifest's
+      // display:standalone can make iOS reserve a solid status-bar
+      // strip above the page instead of running full screen under
+      // the real bar, which is exactly the black bar / shifted
+      // screenshot / cropped dock this page kept showing. The
+      // proven full-screen recipe (the performer's Home app) is the
+      // apple-mobile-web-app metas in the head plus the touch icon
+      // — that is what Add to Home Screen uses for the name, icon
+      // and full-screen launch.
+      (function touchIcon() {
+        var iconUrl;
+        try { iconUrl = new URL("data:image/png;base64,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JQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQ9Xn2AZ7vdvs++wjATtfr19lHeKaP4zjOPsPTmH7gBdZkYM8nIOsPvMaatVkSgDX3AYywY3M2BGDHTQCzLFieDQEA4AHjA7AgwsBQ0/dnfAAAeIwAAEQJAECUAABEjQ/Amid5wDjT92d8AAB4zIYATI8wMNGC5dkQgMuKmwAG2bE5SwJw2XIfwPtbszar/g76bvrbPOBtrZn+u4UBAOAn9nwCAuBXBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAov4HqlyyiHzSm+kAAAAASUVORK5CYII=", window.location.href).href; }
+        catch (e) { iconUrl = "data:image/png;base64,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JQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQ9Xn2AZ7vdvs++wjATtfr19lHeKaP4zjOPsPTmH7gBdZkYM8nIOsPvMaatVkSgDX3AYywY3M2BGDHTQCzLFieDQEA4AHjA7AgwsBQ0/dnfAAAeIwAAEQJAECUAABEjQ/Amid5wDjT92d8AAB4zIYATI8wMNGC5dkQgMuKmwAG2bE5SwJw2XIfwPtbszar/g76bvrbPOBtrZn+u4UBAOAn9nwCAuBXBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAov4HqlyyiHzSm+kAAAAASUVORK5CYII="; }
+        // If this page is hosted as one single file (no assets folder
+        // beside it), draw the same Notes icon on a canvas so Add to
+        // Home Screen still lands with the right icon.
+        var probe = new Image();
+        probe.onload = function () { /* the real touch icon is there */ };
+        probe.onerror = function () {
+          try {
+            var c = document.createElement("canvas");
+            c.width = 512; c.height = 512;
+            var g = c.getContext("2d");
+            g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 512);
+            g.fillStyle = "#ffcc00"; g.fillRect(0, 0, 512, 146);
+            g.fillStyle = "#d8d8dc"; g.fillRect(0, 146, 512, 4);
+            g.fillStyle = "#c9c9ce";
+            [212, 292, 372, 452].forEach(function (y) {
+              g.beginPath();
+              if (g.roundRect) g.roundRect(72, y - 11, 368, 22, 11); else g.rect(72, y - 11, 368, 22);
+              g.fill();
+            });
+            var dataUrl = c.toDataURL("image/png");
+            document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]').forEach(function (l) { l.href = dataUrl; });
+          } catch (e) { /* keep the linked icon */ }
+        };
+        probe.src = iconUrl;
+      })();
+
+      // ---- lookup / prefetch ----
+      function fetchTracks(term) {
+        var key = norm(term);
+        if (cache[key]) return Promise.resolve(cache[key]);
+        if (inflight[key]) return inflight[key];
+        var p = lookupSongs(term).then(function (ts) {
+          cache[key] = ts; delete inflight[key]; return ts;
+        }).catch(function () { delete inflight[key]; return []; });
+        inflight[key] = p;
+        return p;
+      }
+      function prefetch(term, delay) {
+        if (!term.trim()) return;
+        clearTimeout(prefetchTimer);
+        prefetchTimer = setTimeout(function () {
+          fetchTracks(term).then(function (ts) {
+            var first = ts[0];
+            if (!first || norm(capture) !== norm(term)) return;
+            var img = new Image(); img.src = first.artwork;
+            if (audio.paused && S.screen !== "black") {
+              audio.src = first.preview; audio.preload = "auto"; audio.load();
+            }
+          });
+        }, delay == null ? 650 : delay);
+      }
+
+      // ---- audio unlock ----
+      // No tap at the reveal — the phone is face down — so the audio
+      // element is unlocked during gestures that do happen: tapping into
+      // the note, typing, deleting. A muted play/pause in a gesture is
+      // what lets iOS start the preview later on its own.
+      function setVolume(v) {
+        programmaticVolume = true;
+        audio.volume = v; lastVolume = v;
+        setTimeout(function () { programmaticVolume = false; }, 50);
+      }
+      function primeAudio() {
+        if (S.screen === "black") return;
+        if (!audio.paused) return;
+        if (!audio.src) audio.src = SILENT_WAV;
+        audio.muted = true; setVolume(0);
+        var p = audio.play();
+        if (p) p.then(function () {
+          audio.pause();
+          try { audio.currentTime = 0; } catch (e) {}
+          audio.muted = false; setVolume(1); audioUnlocked = true;
+        }).catch(function () { audio.muted = false; setVolume(1); });
+      }
+      function requestWakeLock() {
+        try {
+          if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; }).catch(function () {});
+        } catch (e) {}
+      }
+      function releaseWakeLock() {
+        var l = wakeLock; wakeLock = null;
+        if (l) l.release().catch(function () {});
+      }
+
+      // ---- face-down reveal ----
+      function armReveal() {
+        if (armedRef) return;
+        armedRef = true; S.armed = true;
+        faceDownSince = 0; faceUpSince = 0;
+        requestWakeLock(); // keep the page awake while it waits face down
+      }
+      function disarmReveal() {
+        armedRef = false; S.armed = false;
+        cancelCountdown(); faceDownSince = 0; faceUpSince = 0;
+      }
+      function startCountdown() {
+        if (countdownActive) return;
+        countdownActive = true;
+        clearTimeout(countdownTimer);
+        countdownTimer = setTimeout(function () {
+          countdownActive = false; simulated = false;
+          armedRef = false; S.armed = false;
+          pickedUp = false; faceDownSince = 0; faceUpSince = 0;
+          var ta = document.getElementById("note-area");
+          if (ta) ta.blur();
+          openReveal();
+        }, revealDelaySec * 1000);
+      }
+      function cancelCountdown() {
+        clearTimeout(countdownTimer);
+        countdownActive = false; simulated = false;
+      }
+      function simulateFaceDown() {
+        S.guideOpen = false; S.setupOpen = false;
+        if (capture.trim().length >= 2) armReveal();
+        else { armedRef = true; S.armed = true; }
+        simulated = true;
+        render();
+        startCountdown();
+      }
+      function enableMotion() {
+        primeAudio();
+        var DOE = window.DeviceOrientationEvent;
+        if (!DOE) { S.motion = "unavailable"; render(); return; }
+        if (typeof DOE.requestPermission !== "function") { S.motion = "not-needed"; render(); return; }
+        DOE.requestPermission().then(function (state) {
+          S.motion = state === "granted" ? "granted" : "denied";
+          render();
+        }).catch(function () { S.motion = "denied"; render(); });
+      }
+
+      // Sensor. Runs all session but only acts when armed (note deleted,
+      // waiting) or on the black screen (picked up, then face down again
+      // to stop). Permission is requested from the setup sheet on open
+      // or the hidden guide — before handing the phone over.
+      window.addEventListener("deviceorientation", function (e) {
+        var nz = screenNormalZ(e.beta, e.gamma);
+        if (nz === null) return;
+        sensor = { nz: nz, at: Date.now() };
+        if (S.motion === "unknown") S.motion = "granted"; // a live reading proves it
+        var nowMs = Date.now(), scr = S.screen;
+        if (armedRef && (scr === "note" || scr === "list" || scr === "home")) {
+          if (nz < FACE_DOWN_NZ) {
+            faceUpSince = 0;
+            if (!countdownActive) {
+              if (!faceDownSince) faceDownSince = nowMs;
+              else if (nowMs - faceDownSince >= FACE_DOWN_HOLD_MS) startCountdown();
+            }
+          } else if (nz > FACE_UP_NZ) {
+            faceDownSince = 0;
+            if (countdownActive && !simulated) {
+              if (!faceUpSince) faceUpSince = nowMs;
+              else if (nowMs - faceUpSince >= FACE_UP_HOLD_MS) cancelCountdown();
+            }
+          } else { faceDownSince = 0; faceUpSince = 0; }
+          return;
+        }
+        if (scr === "black") {
+          if (nz > FACE_UP_NZ) {
+            faceDownSince = 0;
+            if (!pickedUp) {
+              if (!faceUpSince) faceUpSince = nowMs;
+              else if (nowMs - faceUpSince >= FACE_UP_HOLD_MS) {
+                pickedUp = true; faceUpSince = 0;
+                if (audioBlocked) retryPlay(); // autoplay refused face down: retry on pickup
+              }
+            }
+          } else if (nz < FACE_DOWN_NZ) {
+            faceUpSince = 0;
+            if (pickedUp) {
+              if (!faceDownSince) faceDownSince = nowMs;
+              else if (nowMs - faceDownSince >= 600) { faceDownSince = 0; stopPlayback(); }
+            }
+          } else { faceDownSince = 0; faceUpSince = 0; }
+        }
+      });
+
+      // Setup sheet on open. Each way in (inside Muse, the link in
+      // Safari, the Home Screen icon) needs its own iOS motion grant.
+      // Granted sensors report continuously, even held still, so a short
+      // wait separates "already on" from "needs the button". Once a
+      // reading arrives it never shows; "Not now" dismisses for the
+      // session only.
+      (function setupCheck() {
+        var DOE = window.DeviceOrientationEvent;
+        if (!DOE) { S.motion = "unavailable"; return; }
+        if (typeof DOE.requestPermission !== "function") { S.motion = "not-needed"; return; }
+        setTimeout(function () {
+          if (setupDismissed || sensor.nz !== null) return;
+          S.motion = "unknown";
+          S.setupOpen = true;
+          render();
+        }, 1600);
+      })();
+
+      // Volume-up stop where the device reports the button to the page
+      // (external keyboards, some Android/desktop browsers). iPhone
+      // Safari never exposes hardware volume buttons to a web page —
+      // there it just gets louder, and the guide says so.
+      window.addEventListener("keydown", function (e) {
+        var up = e.key === "AudioVolumeUp" || e.key === "VolumeUp" || e.keyCode === 175;
+        if (up && S.screen === "black") stopPlayback();
+      });
+      audio.addEventListener("play", function () { S.playing = true; });
+      audio.addEventListener("pause", function () { S.playing = false; });
+      audio.addEventListener("volumechange", function () {
+        var v = audio.volume, increased = v > lastVolume + 0.01;
+        lastVolume = v;
+        if (increased && !programmaticVolume && S.screen === "black") stopPlayback();
+      });
+
+      // Progress clock: spans the full track while the preview loops.
+      setInterval(function () {
+        if (!S.playing || !S.current || S.screen !== "black") return;
+        var dur = S.current.durationMs / 1000;
+        S.elapsed = S.elapsed + 0.25 >= dur ? 0 : S.elapsed + 0.25;
+        var tl = document.getElementById("time-label");
+        if (tl) tl.textContent = fmtTime(S.elapsed) + " / " + fmtTime(dur);
+        var pct = dur ? (S.elapsed / dur) * 100 : 0;
+        var fill = document.getElementById("seek-fill"), dot = document.getElementById("seek-dot");
+        if (fill) fill.style.width = pct + "%";
+        if (dot) dot.style.left = pct + "%";
+      }, 250);
+      // Live sensor readout in guide/setup, polled so orientation events
+      // themselves never trigger a render. Also keeps the note date fresh.
+      setInterval(function () {
+        // Never re-render under the marking overlay or an open photo
+        // picker — replacing that DOM would lose the tap / the file.
+        if ((S.guideOpen || S.setupOpen) && !S.markOpen && !homePicking) render();
+        else if (S.screen === "note") {
+          var d = document.getElementById("date-line");
+          if (d) d.textContent = dateLine();
+        } else if (S.screen === "home") {
+          var c = document.getElementById("home-clock");
+          if (c) c.textContent = clockTime();
+        }
+      }, 400);
+
+      // ---- capture ----
+      function onNoteChange(value) {
+        var meaningful = value.trim();
+        var grew = value.length >= prevLen;
+        if (meaningful.length === 0) {
+          if (prevLen > 0) cleared = true;
+          prefetch(capture, 150);
+          if (capture.trim().length >= 2) { armReveal(); primeAudio(); }
+        } else if (grew && meaningful.length >= 2) {
+          if (armedRef) disarmReveal(); // typing again disarms until deleted again
+          if (cleared) { capture = meaningful; cleared = false; prefetch(meaningful); }
+          else if (meaningful.length >= capture.length - 2) { capture = meaningful; prefetch(meaningful); }
+        }
+        prevLen = value.length;
+        S.noteText = value;
+      }
+
+      // ---- playback ----
+      function startTrack(track, list) {
+        S.current = track; S.tracks = list; S.fallbackTitle = "";
+        S.elapsed = 0; S.liked = false; S.disliked = false; S.saved = false;
+        S.subscribed = false; S.commentsOpen = false;
+        if (audio.src.indexOf(track.preview) < 0) audio.src = track.preview;
+        audio.loop = true; audio.muted = false; setVolume(1);
+        var p = audio.play();
+        if (p) p.then(function () { audioBlocked = false; }).catch(function () {
+          audioBlocked = true; S.playing = false;
+        });
+        S.playing = true;
+        requestWakeLock();
+        try {
+          if ("mediaSession" in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: track.title, artist: track.artist,
+              artwork: track.artwork ? [{ src: track.artwork, sizes: "600x600", type: "image/jpeg" }] : []
+            });
+            navigator.mediaSession.setActionHandler("pause", stopPlayback);
+            navigator.mediaSession.setActionHandler("stop", stopPlayback);
+            navigator.mediaSession.setActionHandler("play", retryPlay);
+          }
+        } catch (e) {}
+      }
+      function openReveal() {
+        // The reveal is a pure black screen: the song plays, nothing
+        // shows. No splash, no artwork, no title.
+        var cap = capture.trim();
+        S.screen = "black";
+        if (!cap) { render(); return; }
+        var cached = cache[norm(cap)], first = cached && cached[0];
+        if (cached && first) {
+          startTrack(first, cached); // audio starts now, phone still face down
+          render();
+          return;
+        }
+        // No result yet: black screen now, song swaps in when it lands.
+        if (audioUnlocked) { audio.src = SILENT_WAV; audio.loop = false; var p = audio.play(); if (p) p.catch(function () {}); }
+        S.current = null; S.tracks = []; S.fallbackTitle = cap; S.elapsed = 0;
+        render();
+        fetchTracks(cap).then(function (ts) {
+          var top = ts[0];
+          if (!top || norm(capture) !== norm(cap)) return;
+          if (S.screen !== "black") return;
+          startTrack(top, ts);
+        });
+      }
+      function setFlash(f) {
+        S.flash = f; render();
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(function () { S.flash = null; if (S.screen === "watch") render(); }, 450);
+      }
+      function togglePlayer() {
+        // Tap on the black screen: pause / resume, nothing shows.
+        // With no track (no match / still loading) a tap does nothing.
+        if (!S.current) return;
+        if (S.playing) { audio.pause(); S.playing = false; releaseWakeLock(); }
+        else {
+          audioBlocked = false;
+          var p = audio.play(); if (p) p.catch(function () {});
+          S.playing = true; requestWakeLock();
+        }
+      }
+      function seek(ratio) {
+        if (!S.current) return;
+        var dur = S.current.durationMs / 1000;
+        S.elapsed = ratio * dur;
+        if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = S.elapsed % audio.duration;
+        render();
+      }
+      // Volume-up (where reported), lock-screen/headphone pause, or
+      // face down again after pickup: stop, stay black.
+      function stopPlayback() {
+        if (audio.paused) return;
+        audio.pause(); S.playing = false; releaseWakeLock();
+        try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; } catch (e) {}
+      }
+      function retryPlay() {
+        if (!audio.paused) return;
+        var p = audio.play();
+        if (p) p.then(function () { audioBlocked = false; S.playing = true; requestWakeLock(); }).catch(function () {});
+      }
+      function reset() {
+        audio.pause(); audio.removeAttribute("src"); audio.load();
+        capture = ""; cleared = false; prevLen = 0; cache = {};
+        S.noteText = ""; S.current = null; S.tracks = []; S.fallbackTitle = "";
+        S.elapsed = 0; S.playing = false; S.guideOpen = false;
+        disarmReveal(); pickedUp = false; audioBlocked = false;
+        releaseWakeLock();
+        S.screen = "note"; render();
+      }
+      function tripleTap(key, fn) {
+        if (Date.now() - longPressedAt < 600) return;
+        var nowMs = Date.now(), entry = tapCounts[key] || { count: 0, last: 0 };
+        entry.count = nowMs - entry.last < 700 ? entry.count + 1 : 1;
+        entry.last = nowMs; tapCounts[key] = entry;
+        if (entry.count >= 3) { entry.count = 0; fn(); }
+      }
+      function bindLongPress(el, fn) {
+        if (!el) return;
+        var sx = 0, sy = 0;
+        el.addEventListener("pointerdown", function (e) {
+          e.preventDefault(); sx = e.clientX; sy = e.clientY;
+          clearTimeout(longPressTimer);
+          longPressTimer = setTimeout(function () { longPressedAt = Date.now(); fn(); }, 600);
+        });
+        el.addEventListener("pointermove", function (e) {
+          if (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) clearTimeout(longPressTimer);
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+          el.addEventListener(ev, function () { clearTimeout(longPressTimer); });
+        });
+        el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      }
+      function dateLine() {
+        var now = new Date();
+        return now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) +
+          " at " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      }
+      function homeBar(light) { return '<div class="home-bar' + (light ? " light" : "") + '" aria-hidden="true"><span></span></div>'; }
+      function clockTime() {
+        return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }).replace(/^0/, "");
+      }
+      function ytHeader() {
+        return '<header class="yt-head">' +
+          '<button type="button" aria-label="YouTube" id="yt-logo">' + ytLogo() + "</button>" +
+          '<div class="yt-head-icons">' +
+            '<button type="button" aria-label="Search">' + I.search() + "</button>" +
+            '<button type="button" aria-label="Notifications">' + I.bell + '<span class="bell-badge">3</span></button>' +
+            '<span class="avatar-p" aria-hidden="true">P</span>' +
+          "</div></header>";
+      }
+
+      function renderNote() {
+        return '<div class="screen swipeable">' +
+          '<div class="notes-top pt-safe">' +
+            '<button type="button" class="back-btn gold" id="to-list" aria-label="Notes">' + I.chev() + "Notes</button>" +
+            '<div style="display:flex" class="gold">' +
+              '<button type="button" class="icon-btn" aria-label="Share">' + I.shareBox + "</button>" +
+              '<button type="button" class="icon-btn" id="more-btn" aria-label="More" style="touch-action:none;-webkit-touch-callout:none">' + I.ellipsis + "</button>" +
+            "</div></div>" +
+          '<button type="button" class="date-line" id="date-line" aria-label="' + esc(dateLine()) + '">' + esc(dateLine()) + "</button>" +
+          '<textarea class="note-area" id="note-area" aria-label="Note" autocapitalize="words" autocorrect="off" autocomplete="off" spellcheck="false">' + esc(S.noteText) + "</textarea>" +
+          '<div class="notes-tools gold">' +
+            '<button type="button" class="icon-btn" id="checklist-btn" aria-label="Checklist">' + I.checklist + "</button>" +
+            '<button type="button" class="icon-btn" aria-label="Camera">' + I.camera + "</button>" +
+            '<button type="button" class="icon-btn" aria-label="Markup">' + I.pencil + "</button>" +
+            '<button type="button" class="icon-btn" id="new-note" aria-label="New note">' + I.compose + "</button>" +
+          "</div>" + homeBar() + "</div>";
+      }
+      function renderList() {
+        return '<div class="screen swipeable">' +
+          '<div class="notes-top pt-safe">' +
+            '<span class="back-btn gold">' + I.chev() + "Folders</span>" +
+            '<span class="gold" style="padding-right:12px;font-size:17px">Edit</span></div>' +
+          '<h1 class="list-title">Notes</h1>' +
+          '<div class="search-box">' + I.search(17) + "Search</div>" +
+          '<div class="list-empty">No Notes</div>' +
+          '<div class="list-foot">0 Notes' +
+            '<button type="button" class="icon-btn gold" id="list-new" aria-label="New note">' + I.compose + "</button></div>" +
+          homeBar() + "</div>";
+      }
+      // Fake home screen icons, drawn as SVG. Only Notes does anything
+      // (it reopens the note, still armed); the rest are set dressing
+      // for the moment between the swipe up and turning face down.
+      function appGrad(id, c1, c2) {
+        return '<defs><linearGradient id="g-' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/>' +
+          "</linearGradient></defs>";
+      }
+      function appSvg(kind) {
+        var now = new Date(), inner = "";
+        function bg(fill) { return '<rect width="60" height="60" fill="' + fill + '"/>'; }
+        if (kind === "facetime") inner = appGrad(kind, "#67e06e", "#12c91e") + bg("url(#g-facetime)") +
+          '<rect x="11" y="21" width="25" height="18" rx="4.5" fill="#fff"/><path d="M38 27.5 49 20v20L38 32.5Z" fill="#fff"/>';
+        else if (kind === "calendar") inner = bg("#fff") +
+          '<text x="30" y="19" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ff3b30">' +
+          now.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase() + "</text>" +
+          '<text x="30" y="49" text-anchor="middle" font-size="31" font-weight="300" fill="#000">' + now.getDate() + "</text>";
+        else if (kind === "photos") {
+          inner = bg("#fff");
+          var petal = ["#f6c343", "#f08a24", "#e5484d", "#d6409f", "#8e4ec6", "#3e63dd", "#12a594", "#46a758"];
+          for (var i = 0; i < 8; i++) {
+            inner += '<ellipse cx="30" cy="18" rx="5.5" ry="10.5" fill="' + petal[i] + '" opacity=".72" transform="rotate(' + i * 45 + ' 30 30)"/>';
+          }
+        }
+        else if (kind === "camera") inner = appGrad(kind, "#f7f7fa", "#c9c9cf") + bg("url(#g-camera)") +
+          '<rect x="22" y="14" width="16" height="8" rx="2.5" fill="#48484a"/><rect x="9" y="20" width="42" height="27" rx="6" fill="#48484a"/>' +
+          '<circle cx="30" cy="33.5" r="8.5" fill="#1c1c1e" stroke="#8e8e93" stroke-width="1.6"/><circle cx="30" cy="33.5" r="3.6" fill="#3a3a3c"/>' +
+          '<circle cx="45" cy="26" r="1.8" fill="#d1d1d6"/>';
+        else if (kind === "weather") inner = appGrad(kind, "#4a90e2", "#1c4fd6") + bg("url(#g-weather)") +
+          '<circle cx="23" cy="23" r="9" fill="#ffd60a"/><g fill="#fff"><circle cx="30" cy="40" r="8"/><circle cx="40" cy="37" r="9.5"/>' +
+          '<rect x="22" y="38" width="27" height="10" rx="5"/></g>';
+        else if (kind === "clock") {
+          var ha = ((now.getHours() % 12) + now.getMinutes() / 60) * 30, ma = (now.getMinutes() + now.getSeconds() / 60) * 6, sa = now.getSeconds() * 6;
+          function hand(angle, len, w, col) {
+            var r = (angle - 90) * Math.PI / 180;
+            return '<line x1="30" y1="30" x2="' + (30 + len * Math.cos(r)).toFixed(1) + '" y2="' + (30 + len * Math.sin(r)).toFixed(1) +
+              '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+          }
+          inner = bg("#000") + '<circle cx="30" cy="30" r="21.5" fill="#fff"/>' +
+            hand(ha, 11, 3.6, "#000") + hand(ma, 16.5, 2.6, "#000") + hand(sa, 18, 1.4, "#ff9500") +
+            '<circle cx="30" cy="30" r="2.2" fill="#ff9500"/>';
+        }
+        else if (kind === "maps") inner = bg("#d9f2c2") +
+          '<path d="M-4 44 C14 38 20 26 34 22 L64 12" stroke="#7fd4ff" stroke-width="10" fill="none"/>' +
+          '<path d="M8 62 C14 42 26 34 44 30 L62 26" stroke="#fff" stroke-width="6" fill="none"/>' +
+          '<path d="M16 -2 C20 16 30 26 48 34" stroke="#ffb340" stroke-width="5" fill="none"/>' +
+          '<path d="M40 12a7.5 7.5 0 1 1-15 0c0 5.5 7.5 13 7.5 13S40 17.5 40 12Z" fill="#ff3b30" transform="translate(7.5 2)"/>' +
+          '<circle cx="40" cy="14" r="3" fill="#fff"/>';
+        else if (kind === "notes") inner = appGrad(kind, "#ffe066", "#ffcc00") + bg("#fff") +
+          '<rect width="60" height="18" fill="url(#g-notes)"/>' +
+          '<g fill="#d8d8dc"><rect x="11" y="27" width="38" height="3.4" rx="1.7"/><rect x="11" y="36" width="38" height="3.4" rx="1.7"/>' +
+          '<rect x="11" y="45" width="26" height="3.4" rx="1.7"/></g>';
+        else if (kind === "reminders") inner = bg("#fff") +
+          '<g><circle cx="15" cy="19" r="4.4" fill="#ff9500"/><circle cx="15" cy="31" r="4.4" fill="#0a84ff"/><circle cx="15" cy="43" r="4.4" fill="#30d158"/></g>' +
+          '<g fill="#c7c7cc"><rect x="25" y="16.6" width="25" height="4.8" rx="2.4"/><rect x="25" y="28.6" width="25" height="4.8" rx="2.4"/>' +
+          '<rect x="25" y="40.6" width="25" height="4.8" rx="2.4"/></g>';
+        else if (kind === "news") inner = appGrad(kind, "#ff5e57", "#e01e2b") + bg("url(#g-news)") +
+          '<text x="30" y="44" text-anchor="middle" font-size="34" font-weight="700" fill="#fff">N</text>';
+        else if (kind === "podcasts") inner = appGrad(kind, "#d56dfb", "#7d2ae8") + bg("url(#g-podcasts)") +
+          '<g stroke="#fff" fill="none" stroke-linecap="round"><path d="M19 21a15.5 15.5 0 0 1 22 0" stroke-width="3.4"/>' +
+          '<path d="M23.5 27a9.5 9.5 0 0 1 13 0" stroke-width="3.4"/><path d="M30 35v13" stroke-width="4"/></g><circle cx="30" cy="30" r="3.6" fill="#fff"/>';
+        else if (kind === "tv") inner = bg("#000") +
+          '<rect x="13" y="18" width="34" height="24" rx="6" fill="none" stroke="#fff" stroke-width="3.4"/>' +
+          '<path d="M26.5 25.5v9l8-4.5-8-4.5Z" fill="#fff"/>';
+        else if (kind === "appstore") inner = appGrad(kind, "#19c2fb", "#1a5cff") + bg("url(#g-appstore)") +
+          '<g stroke="#fff" stroke-width="4.6" stroke-linecap="round"><path d="M19.5 43 30 17.5 40.5 43"/><path d="M23 34.5h14"/></g>';
+        else if (kind === "settings") {
+          inner = appGrad(kind, "#e3e3e8", "#aeaeb6") + bg("url(#g-settings)") + '<g fill="#636366">';
+          for (var t = 0; t < 8; t++) inner += '<rect x="26.6" y="10.5" width="6.8" height="11" rx="2" transform="rotate(' + t * 45 + ' 30 30)"/>';
+          inner += '<circle cx="30" cy="30" r="13.5"/></g><circle cx="30" cy="30" r="6" fill="#d1d1d6"/>';
+        }
+        else if (kind === "wallet") inner = bg("#000") +
+          '<rect x="13" y="12" width="34" height="9" rx="3" fill="#0a84ff"/><rect x="13" y="17" width="34" height="9" rx="3" fill="#30d158"/>' +
+          '<rect x="13" y="22" width="34" height="9" rx="3" fill="#ffd60a"/><rect x="10" y="28" width="40" height="22" rx="6" fill="#1c1c1e" stroke="#48484a" stroke-width="1.6"/>' +
+          '<circle cx="42" cy="39" r="3" fill="#48484a"/>';
+        else if (kind === "health") inner = bg("#fff") +
+          '<path transform="translate(13 13) scale(1.42)" fill="#ff2d55" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>';
+        else if (kind === "files") inner = bg("#fff") +
+          '<path d="M10 19a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V19Z" fill="#0a84ff"/>' +
+          '<path d="M10 26h40v18a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V26Z" fill="#64b5ff"/>';
+        else if (kind === "calculator") {
+          inner = bg("#000");
+          var cols = ["#a5a5a5", "#a5a5a5", "#a5a5a5", "#ff9f0a"];
+          for (var r2 = 0; r2 < 4; r2++) for (var c2 = 0; c2 < 4; c2++) {
+            inner += '<circle cx="' + (14.5 + c2 * 10.4) + '" cy="' + (14.5 + r2 * 10.4) + '" r="4.3" fill="' +
+              (r2 === 0 && c2 < 3 ? "#d4d4d2" : cols[c2]) + '"/>';
+          }
+        }
+        else if (kind === "books") inner = appGrad(kind, "#ffb340", "#f76707") + bg("url(#g-books)") +
+          '<path d="M30 20c-4-3.4-9.5-4.4-15-3.6v27c5.5-.8 11 .2 15 3.6 4-3.4 9.5-4.4 15-3.6v-27c-5.5-.8-11 .2-15 3.6Z" fill="#fff"/>' +
+          '<path d="M30 20v27" stroke="#f76707" stroke-width="2.4"/>';
+        else if (kind === "contacts") inner = appGrad(kind, "#f7f7fa", "#d8d8de") + bg("url(#g-contacts)") +
+          '<circle cx="28" cy="23" r="8" fill="#8e8e93"/><path d="M12 50c2-9 8.5-13.5 16-13.5S42 41 44 50Z" fill="#8e8e93"/>' +
+          '<g><rect x="53" y="10" width="7" height="9" fill="#ff3b30"/><rect x="53" y="21" width="7" height="9" fill="#ff9500"/>' +
+          '<rect x="53" y="32" width="7" height="9" fill="#ffd60a"/><rect x="53" y="43" width="7" height="9" fill="#30d158"/></g>';
+        else if (kind === "youtube") inner = bg("#fff") +
+          '<rect x="8" y="16.5" width="44" height="27" rx="7.5" fill="#ff0033"/><path d="M26 23.5v13l11.5-6.5L26 23.5Z" fill="#fff"/>';
+        else if (kind === "mail") inner = appGrad(kind, "#5ac8fa", "#1a5cff") + bg("url(#g-mail)") +
+          '<rect x="10" y="18" width="40" height="25" rx="3.5" fill="#fff"/>' +
+          '<path d="M11.5 20.5 30 33l18.5-12.5" fill="none" stroke="#2f7cf6" stroke-width="2.6" stroke-linejoin="round"/>';
+        else if (kind === "findmy") inner = appGrad(kind, "#67e06e", "#12b76a") + bg("url(#g-findmy)") +
+          '<g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.6"><circle cx="30" cy="30" r="19"/><circle cx="30" cy="30" r="11.5"/></g>' +
+          '<circle cx="30" cy="30" r="5" fill="#0a84ff" stroke="#fff" stroke-width="2.2"/>';
+        else if (kind === "shortcuts") inner = bg("#fff") +
+          '<rect x="13" y="13" width="24" height="24" rx="7" fill="#d6409f" opacity=".88" transform="rotate(18 25 25)"/>' +
+          '<rect x="25" y="25" width="24" height="24" rx="7" fill="#3e63dd" opacity=".88" transform="rotate(18 37 37)"/>';
+        else if (kind === "phone") inner = appGrad(kind, "#67e06e", "#12c91e") + bg("url(#g-phone)") +
+          '<path transform="translate(14 14) scale(1.34)" fill="#fff" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>';
+        else if (kind === "safari") inner = bg("#fff") +
+          '<circle cx="30" cy="30" r="21" fill="none" stroke="#0a84ff" stroke-width="2.4"/>' +
+          '<g stroke="#0a84ff" stroke-width="2"><path d="M30 12v4M30 44v4M12 30h4M44 30h4"/></g>' +
+          '<path d="M41.5 18.5 33.5 33.5 26.5 26.5Z" fill="#ff3b30"/><path d="M18.5 41.5 26.5 26.5 33.5 33.5Z" fill="#c7c7cc"/>';
+        else if (kind === "messages") inner = appGrad(kind, "#67e06e", "#12c91e") + bg("url(#g-messages)") +
+          '<path d="M30 13c10 0 18 6.8 18 15.2S40 43.5 30 43.5c-2.2 0-4.3-.35-6.2-1L15 47l2-7.6C13.9 36.4 12 32.6 12 28.2 12 19.8 20 13 30 13Z" fill="#fff"/>';
+        else if (kind === "music") inner = bg("#fff") +
+          '<g fill="#fa2d48"><path d="M25 17.5 43 12.5v7L25 24.5Z"/><rect x="25" y="17.5" width="4" height="21"/><rect x="39" y="12.5" width="4" height="21"/>' +
+          '<ellipse cx="21.5" cy="40" rx="7" ry="5.2" transform="rotate(-18 21.5 40)"/><ellipse cx="35.5" cy="35" rx="7" ry="5.2" transform="rotate(-18 35.5 35)"/></g>';
+        return '<svg viewBox="0 0 60 60" aria-hidden="true">' + inner + "</svg>";
+      }
+      var HOME_APPS = [
+        { name: "FaceTime", icon: "facetime" }, { name: "Calendar", icon: "calendar" },
+        { name: "Photos", icon: "photos" }, { name: "Camera", icon: "camera" },
+        { name: "Weather", icon: "weather" }, { name: "Clock", icon: "clock" },
+        { name: "Maps", icon: "maps" }, { name: "Notes", icon: "notes" },
+        { name: "Reminders", icon: "reminders" }, { name: "News", icon: "news" },
+        { name: "Podcasts", icon: "podcasts" }, { name: "TV", icon: "tv" },
+        { name: "App Store", icon: "appstore", badge: "1" }, { name: "Settings", icon: "settings", badge: "1" },
+        { name: "Wallet", icon: "wallet" }, { name: "Health", icon: "health" },
+        { name: "Files", icon: "files" }, { name: "Calculator", icon: "calculator" },
+        { name: "Books", icon: "books" }, { name: "Contacts", icon: "contacts" },
+        { name: "YouTube", icon: "youtube" }, { name: "Mail", icon: "mail", badge: "5" },
+        { name: "Find My", icon: "findmy" }, { name: "Shortcuts", icon: "shortcuts" }
+      ];
+      var DOCK_APPS = [
+        { name: "Phone", icon: "phone" }, { name: "Safari", icon: "safari" },
+        { name: "Messages", icon: "messages", badge: "3" }, { name: "Music", icon: "music" }
+      ];
+      function appCell(a, labelled) {
+        return '<button type="button" class="app-cell" data-app="' + esc(a.name) + '" aria-label="' + esc(a.name) + '">' +
+          '<span class="app-icon">' + appSvg(a.icon) +
+          (a.badge ? '<span class="app-badge" aria-hidden="true">' + a.badge + "</span>" : "") + "</span>" +
+          (labelled ? '<span class="app-label">' + esc(a.name) + "</span>" : "") + "</button>";
+      }
+      function renderHome() {
+        if (homeImg && homePos) {
+          return '<div class="screen home-screen custom-home">' +
+            '<img class="custom-home-img" src="' + esc(homeImg) + '" alt="">' +
+            '<span class="status-blur" aria-hidden="true"></span>' +
+            '<button type="button" class="custom-reset-tap" id="custom-reset" aria-label="Time"></button>' +
+            '<button type="button" class="custom-notes-tap" id="custom-notes" aria-label="Notes" style="left:' +
+              (homePos.x * 100) + "%;top:" + (homePos.y * 100) + '%"></button></div>';
+        }
+        var statusIcons =
+          '<svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><g fill="#fff">' +
+          '<rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>' +
+          '<rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></g></svg>' +
+          '<svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round">' +
+          '<path d="M1.5 3.5a10 10 0 0 1 13 0"/><path d="M4 6.2a6.2 6.2 0 0 1 8 0"/></g><circle cx="8" cy="9.3" r="1.4" fill="#fff"/></svg>' +
+          '<svg width="27" height="12" viewBox="0 0 27 12" aria-hidden="true"><rect x=".6" y=".6" width="21" height="10.8" rx="3.2" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.1"/>' +
+          '<rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="#fff"/><path d="M24.2 4v4a2.2 2.2 0 0 0 0-4Z" fill="rgba(255,255,255,.5)"/></svg>';
+        return '<div class="screen home-screen">' +
+          '<div class="status-bar"><button type="button" class="status-time" id="home-clock" aria-label="Time">' + clockTime() + "</button>" +
+          '<span class="status-icons" aria-hidden="true">' + statusIcons + "</span></div>" +
+          '<div class="home-grid">' + HOME_APPS.map(function (a) { return appCell(a, true); }).join("") + "</div>" +
+          '<div class="home-dots" aria-hidden="true"><span class="dots"><span></span><span class="on"></span><span></span></span>' +
+          '<span class="home-search"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="m16 16 4.5 4.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Search</span></div>' +
+          '<div class="dock">' + DOCK_APPS.map(function (a) { return appCell(a, false); }).join("") + "</div>" +
+          homeBar(true) + "</div>";
+      }
+      function renderBlack() {
+        return '<div class="screen black-screen">' +
+          '<button type="button" class="black-tap" id="black-tap" aria-label="Screen"></button>' +
+          '<button type="button" class="black-reset-tap" id="black-reset" aria-label="Time"></button></div>';
+      }
+      function renderSplash() {
+        return '<div class="splash"><div><svg width="104" height="74" viewBox="0 0 28 20" role="img" aria-label="YouTube"><rect x="0" y="1" width="28" height="18" rx="4.5" fill="#FF0033"/><path d="M11.5 6v8l7-4-7-4Z" fill="#fff"/></svg></div></div>';
+      }
+      function renderWatch() {
+        var cur = S.current, dur = cur ? cur.durationMs / 1000 : 0;
+        var pct = dur ? (S.elapsed / dur) * 100 : 0;
+        var upNext = S.tracks.filter(function (t) { return !cur || t.id !== cur.id; });
+        var playerInner;
+        if (cur && cur.artwork) {
+          playerInner = '<img class="art' + (S.playing ? " art-drift" : "") + '" src="' + esc(cur.artwork) + '" alt=""' +
+            (S.playing ? ' style="animation:artwork-drift 24s ease-in-out infinite"' : "") + ">";
+        } else {
+          playerInner = '<span class="player-fallback">' + I.music(72) +
+            (!cur ? '<span style="display:flex;width:56px;height:56px;align-items:center;justify-content:center;border-radius:999px;background:#FF0033;color:#fff">' + I.play(30) + "</span>" : "") +
+            "</span>";
+        }
+        var eq = "";
+        if (cur && S.playing) {
+          eq = '<span class="eq" aria-hidden="true">' + [0,1,2,3].map(function (i) {
+            return '<span style="animation:eq-bounce ' + (0.7 + i * 0.13) + "s ease-in-out " + (i * 0.11) + 's infinite"></span>';
+          }).join("") + "</span>";
+        }
+        var comments = "";
+        if (S.commentsOpen) {
+          comments = '<div class="comment-list">' + COMMENTS.map(function (c) {
+            return '<div class="comment"><span class="av" style="background:' + avatarColor(c.user) + '" aria-hidden="true">' +
+              esc(c.user.charAt(1).toUpperCase()) + '</span><div><div class="u">' + esc(c.user) + '</div><div class="t">' +
+              esc(c.text) + '</div><div class="l">' + I.thumb(false, false, 14) + " " + esc(c.likes) + "</div></div></div>";
+          }).join("") + "</div>";
+        }
+        var upNextHtml = "";
+        if (upNext.length) {
+          upNextHtml = '<h2 class="upnext-h">Up next</h2>' + upNext.map(function (t, i) {
+            return '<button type="button" class="upnext-item" data-upnext="' + i + '" aria-label="' + esc(t.artist + " – " + t.title) + '">' +
+              '<span class="thumb">' + (t.artwork ? '<img src="' + esc(t.artwork) + '" alt="" loading="lazy">' : '<span class="noart">' + I.music(30) + "</span>") +
+              '<span class="dur">' + fmtTime(t.durationMs / 1000) + "</span></span>" +
+              '<span class="upnext-text"><span class="t">' + esc(t.artist + " – " + t.title) + '</span>' +
+              '<span class="m">' + esc(t.artist) + " • " + fmtCount(viewsFor(t)) + " views • " + ageLabel(t.releaseDate) + "</span></span></button>";
+          }).join("");
+        }
+        return '<div class="screen">' + ytHeader() +
+          '<div class="scroll">' +
+            '<div class="player">' +
+              '<button type="button" class="player-btn" id="player-btn" aria-label="Video player">' + playerInner +
+                '<span class="player-grad" aria-hidden="true"></span>' +
+                (S.flash ? '<span class="flash" aria-hidden="true">' + (S.flash === "play" ? I.play(34) : I.pause(34)) + "</span>" : "") +
+                (cur ? '<span class="time-label" id="time-label" aria-hidden="true">' + fmtTime(S.elapsed) + " / " + fmtTime(dur) + "</span>" : "") +
+                eq +
+              "</button>" +
+              (cur ? '<button type="button" class="seek" id="seek" aria-label="Seek"><span class="seek-track">' +
+                '<span class="seek-fill" id="seek-fill" style="width:' + pct + '%"></span>' +
+                '<span class="seek-dot" id="seek-dot" style="left:' + pct + '%"></span></span></button>' : "") +
+            "</div>" +
+            '<div class="watch-body">' +
+              '<h1 class="watch-title">' + esc(cur ? cur.artist + " – " + cur.title : S.fallbackTitle) + "</h1>" +
+              '<p class="watch-meta">' + (cur
+                ? fmtCount(viewsFor(cur)) + " views • " + ageLabel(cur.releaseDate)
+                : fmtCount(1200000 + (Math.abs(hashCode(S.fallbackTitle)) % 800) * 10000) + " views • 2 years ago") +
+                " <b>…more</b></p>" +
+              '<div class="channel-row">' +
+                '<button type="button" class="channel-avatar" id="channel-avatar" aria-label="' + esc(cur ? cur.artist : "Music") +
+                  '" style="background:' + avatarColor(cur ? cur.artist : "Music") + '">' + esc((cur ? cur.artist : "M").charAt(0).toUpperCase()) + "</button>" +
+                '<div class="channel-name"><div class="n">' + esc(cur ? cur.artist : "Music") + '</div>' +
+                '<div class="s">' + subsFor(cur ? cur.artist : "Music") + "</div></div>" +
+                '<button type="button" class="subscribe' + (S.subscribed ? " on" : "") + '" id="subscribe" aria-label="' +
+                  (S.subscribed ? "Subscribed" : "Subscribe") + '">' + (S.subscribed ? "Subscribed" : "Subscribe") + "</button>" +
+              "</div>" +
+              '<div class="actions-row">' +
+                '<div class="pill-group">' +
+                  '<button type="button" id="like" aria-label="Like">' + I.thumb(false, S.liked) + " " +
+                    (cur ? fmtCount(likesFor(cur) + (S.liked ? 1 : 0)) : "48K") + "</button>" +
+                  '<span class="sep" aria-hidden="true"></span>' +
+                  '<button type="button" id="dislike" aria-label="Dislike">' + I.thumb(true, S.disliked) + "</button>" +
+                "</div>" +
+                '<button type="button" class="pill" id="share" aria-label="Share">' + I.shareArrow + " Share</button>" +
+                '<button type="button" class="pill" id="save" aria-label="' + (S.saved ? "Saved" : "Save") + '">' +
+                  I.save(S.saved) + " " + (S.saved ? "Saved" : "Save") + "</button>" +
+              "</div>" +
+              '<button type="button" class="comments-box" id="comments" aria-label="Comments">' +
+                '<span class="h">Comments <span>' + (cur ? fmtCount(Math.round(viewsFor(cur) / 4200)) : "1,284") + "</span></span>" +
+                '<span class="first"><span class="mini-avatar" aria-hidden="true">M</span><span>' + esc(COMMENTS[0].text) + "</span></span>" +
+              "</button>" + comments + upNextHtml +
+            "</div></div>" +
+          (S.toast ? '<div class="toast" role="status"><span>' + esc(S.toast) + "</span></div>" : "") +
+          homeBar() + "</div>";
+      }
+      function renderFeed() {
+        var chips = ["All","Music","Live","Playlists","News","Mixes","Recently uploaded"].map(function (c, i) {
+          return '<span class="chip' + (i === 0 ? " on" : "") + '">' + c + "</span>";
+        }).join("");
+        var body;
+        if (S.feedLoading && S.feedTracks.length === 0) {
+          body = [0,1,2].map(function () {
+            return '<div class="skel" aria-hidden="true"><div class="a"></div><div class="b" style="width:75%"></div><div class="c" style="width:50%"></div></div>';
+          }).join("");
+        } else {
+          body = S.feedTracks.map(function (t, i) {
+            return '<button type="button" class="feed-item" data-feed="' + i + '" aria-label="' + esc(t.artist + " – " + t.title) + '">' +
+              '<span class="feed-thumb">' + (t.artwork ? '<img src="' + esc(t.artwork) + '" alt="" loading="lazy">' : '<span class="noart">' + I.music(44) + "</span>") +
+              '<span class="dur">' + fmtTime(t.durationMs / 1000) + "</span></span>" +
+              '<span class="feed-meta"><span class="av" style="background:' + avatarColor(t.artist) + '" aria-hidden="true">' +
+                esc(t.artist.charAt(0).toUpperCase()) + '</span><span style="min-width:0"><span class="t">' +
+                esc(t.artist + " – " + t.title) + '</span><span class="m">' + esc(t.artist) + " • " +
+                fmtCount(viewsFor(t)) + " views • " + ageLabel(t.releaseDate) + "</span></span></span></button>";
+          }).join("");
+        }
+        return '<div class="screen">' + ytHeader() +
+          '<div class="chips">' + chips + '</div><div class="scroll">' + body + "</div>" + homeBar() + "</div>";
+      }
+      function motionOn() { return S.motion === "granted" || S.motion === "not-needed"; }
+      function delayControl() {
+        return '<div class="delay-row"><div class="delay-text">' +
+          '<div class="delay-label">Song delay</div>' +
+          '<div class="dim">How long the phone stays face down before the song starts. Saved on this copy.</div></div>' +
+          '<div class="stepper" role="group" aria-label="Song delay">' +
+          '<button type="button" data-delay-step="-1" aria-label="Decrease song delay"' +
+            (revealDelaySec <= DELAY_MIN_SEC ? " disabled" : "") + ">\u2212</button>" +
+          '<span class="stepper-value" role="status" aria-label="Song delay ' + delayWords() + '">' + revealDelaySec + " sec</span>" +
+          '<button type="button" data-delay-step="1" aria-label="Increase song delay"' +
+            (revealDelaySec >= DELAY_MAX_SEC ? " disabled" : "") + ">+</button>" +
+          "</div></div>";
+      }
+      function homeControl() {
+        var html = '<div class="home-control">' +
+          '<p class="dim">' + (homeImg
+            ? "Using your own screenshot — swipe up lands on it, and tapping the Notes spot you marked reopens the note."
+            : "Using the built-in drawn home screen. Add a screenshot of your real one and swipe up will land on that instead.") + "</p>" +
+          '<input type="file" class="home-file" accept="image/*" aria-label="Choose home screen screenshot">' +
+          '<button type="button" class="big-btn alt home-choose">' +
+            (homeImg ? "Change screenshot…" : "Add my home screen screenshot…") + "</button>";
+        if (homeImg) {
+          html += '<button type="button" class="big-btn alt home-mark">Mark Notes icon again</button>' +
+            '<button type="button" class="big-btn alt home-preview">Preview my home screen</button>' +
+            '<button type="button" class="text-btn home-remove">Remove — back to the built-in home screen</button>';
+        }
+        if (homeMsg) html += '<p class="dim" role="status">' + esc(homeMsg) + "</p>";
+        return html + "</div>";
+      }
+      function renderMark() {
+        var img = pendingHomeImg || homeImg;
+        if (!S.markOpen || !img) return "";
+        return '<div class="mark-sheet" role="dialog" aria-label="Mark your Notes icon">' +
+          '<img src="' + esc(img) + '" alt="">' +
+          '<span class="status-blur" aria-hidden="true"></span>' +
+          '<button type="button" class="mark-tap" id="mark-tap" aria-label="Tap your Notes icon"></button>' +
+          (markPos ? '<span class="mark-ring" aria-hidden="true" style="left:' + (markPos.x * 100) +
+            "%;top:" + (markPos.y * 100) + '%"></span>' : "") +
+          '<div class="mark-head"><b>Tap your Notes icon</b>' +
+          "That spot will reopen the note from your home screen. The tap saves it straight away.</div>" +
+          '<button type="button" class="mark-cancel" id="mark-cancel">Cancel</button></div>';
+      }
+      // Screenshot in, shrunk enough to save on this copy, then straight
+      // to marking where Notes sits in it.
+      function chooseHomeFile(file) {
+        homePicking = false;
+        if (!file) return;
+        var url;
+        try { url = URL.createObjectURL(file); } catch (e) { return; }
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var scale = Math.min(1, 1080 / img.naturalWidth);
+            var c = document.createElement("canvas");
+            c.width = Math.round(img.naturalWidth * scale);
+            c.height = Math.round(img.naturalHeight * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            pendingHomeImg = c.toDataURL("image/jpeg", 0.82);
+          } catch (e) {
+            homeMsg = "That image couldn't be read — try a screenshot from Photos.";
+            render(); return;
+          }
+          markPos = null;
+          S.markOpen = true;
+          render();
+        };
+        img.onerror = function () {
+          homeMsg = "That image couldn't be read — try a screenshot from Photos.";
+          render();
+        };
+        img.src = url;
+      }
+      function commitMark() {
+        if (pendingHomeImg) homeImg = pendingHomeImg;
+        pendingHomeImg = null;
+        homePos = markPos;
+        S.markOpen = false;
+        markSaving = false;
+        homeMsg = saveHomeConfig()
+          ? "Saved on this copy. Swipe up from the note and you'll land on your own home screen — Preview checks it, and tapping your Notes spot reopens the note."
+          : "Set for this session, but it couldn't be saved on this copy (storage full) — you'd need to add it again next time you open the app.";
+        render();
+      }
+      function renderSetup() {
+        var status;
+        if (motionOn()) {
+          status = sensor.nz === null
+            ? "Permission allowed, but no sensor reading yet — tilt the phone and a reading should appear here. If it stays blank, this copy of the app can't see motion (that can happen inside another app's browser): open it from the link in Safari or the Home Screen icon and enable it there instead."
+            : "Sensor is reading " + sensor.nz.toFixed(2) + " (about 1 face up, about −1 face down). You're ready: close this, type a song, delete it, swipe up to the home screen if you like, turn the phone face down, and wait " + delayWords() + ".";
+        } else if (S.motion === "denied") {
+          status = "Motion was refused, so face-down won't be detected. Tap the button and allow it — if no prompt appears, check Safari's motion & orientation setting, then come back and tap again.";
+        } else if (S.motion === "unavailable") {
+          status = "This browser has no motion sensor the app can use.";
+        } else status = "Not switched on yet on this copy of the app.";
+        return '<div class="sheet setup" role="dialog" aria-label="Face-down setup">' +
+          '<div class="sheet-head"><h2>Face-down setup</h2>' +
+          '<button type="button" class="close-btn" id="setup-close" aria-label="Close setup">✕</button></div>' +
+          '<div class="body">' +
+          "<p>One tap before you perform: face-down detection needs the phone's motion permission, and each way of opening this app (inside Muse, the link in Safari, the Home Screen icon) asks separately. Tap the button and allow motion &amp; orientation — once it's on, this screen stops appearing.</p>" +
+          '<button type="button" class="big-btn" id="enable-motion">' +
+            (motionOn() ? "Face-down detection is on ✓" : "Enable face-down detection") + "</button>" +
+          '<p class="dim" role="status">' + esc(status) + "</p>" +
+          delayControl() +
+          "<h3>Your home screen (optional)</h3>" +
+          '<p class="dim">Swipe up from the note lands on a home screen. Make it yours: screenshot your real home screen (the page your Notes icon is on), choose it here, then tap your Notes icon in the picture to mark it. Saved on this copy.</p>' +
+          homeControl() +
+          (motionOn()
+            ? '<button type="button" class="big-btn alt" id="simulate">Simulate face down (' + revealDelaySec + '-second test)</button>' +
+              '<button type="button" class="big-btn" id="setup-done">Done — back to the note</button>'
+            : "") +
+          '<button type="button" class="text-btn" id="setup-notnow">Not now</button>' +
+          '<p class="dim">Performer only — do this before handing the phone over. The full guide is still there any time: press and hold the date at the top of the note (or the ••• button).</p>' +
+          "</div></div>";
+      }
+      function renderGuide() {
+        var status;
+        if (S.motion === "denied") status = "Motion was refused — face-down won't be detected. Tap the button and allow it, or check Safari's motion settings.";
+        else if (S.motion === "unavailable") status = "This browser has no motion sensor the app can use.";
+        else if (sensor.nz === null) status = "Sensor: no reading yet — enable it above, then tilt the phone.";
+        else status = "Sensor: reading " + sensor.nz.toFixed(2) + " (about 1 face up, about −1 face down). " +
+          (S.armed ? "Armed — waiting for face down." : "Not armed yet — delete a typed song, or tap the checklist icon, to arm it.") +
+          (countdownActive ? " Counting down…" : "");
+        return '<div class="sheet guide">' +
+          '<div class="sheet-head"><h2>Performer guide</h2>' +
+          '<button type="button" class="close-btn" id="guide-close" aria-label="Close guide">✕</button></div>' +
+          '<div class="body">' +
+          "<section><h3>Before you hand the phone over</h3>" +
+          "<p>Tap the button below and allow motion &amp; orientation — that's how the app knows the phone has been turned face down. Do it here, in private, so the spectator never sees a permission prompt. Until it's switched on, the app also shows a setup screen with this same button when it opens — each way in (Muse, the Safari link, the Home Screen icon) needs its own allowance. If in doubt, test it: type a song yourself, delete it, turn the phone face down, and wait " + delayWords() + ".</p>" +
+          '<button type="button" class="big-btn" id="enable-motion">' +
+            (motionOn() ? "Face-down detection is on" : "Enable face-down detection") + "</button>" +
+          '<p class="dim" role="status">' + esc(status) + "</p>" +
+          '<button type="button" class="big-btn alt" id="simulate">Simulate face down (' + revealDelaySec + '-second test)</button>' +
+          '<p class="dim">Runs the exact countdown below without flipping the phone, using whatever song is currently captured — or a silent black screen if nothing was typed.</p></section>' +
+          "<section><h3>Song delay</h3>" + delayControl() +
+          '<p class="dim">Anywhere from 1 to 15 seconds; 5 is the default. A shorter delay lands quicker, a longer one gives the moment more room to breathe. It\'s remembered on this copy, so set it once. Picking the phone up before the delay is up still cancels — face down again restarts it.</p></section>' +
+          "<section><h3>Your home screen</h3>" +
+          "<p>Swipe up from the note lands on a home screen — by default a drawn one. Make it your actual screen instead:</p><ol>" +
+          "<li>Go to your real home screen, on the page where your Notes icon sits, and screenshot it (side button + volume up together).</li>" +
+          "<li>Tap the button below, choose that screenshot, then tap your <strong>Notes icon</strong> in the picture to mark it. That tap saves it on this copy — set it once.</li>" +
+          "<li>Use <strong>Preview</strong> to check it lines up: tapping your Notes spot should reopen the note, and triple-tapping the top-left corner (the clock in your screenshot) resets.</li></ol>" +
+          homeControl() +
+          '<p class="dim">The clock and battery at the very top are your phone\'s real ones, live — the frozen ones inside the screenshot are blurred away underneath, so they never double or go stale. The icons and badges in the picture are frozen, though, and every icon except your marked Notes spot is just picture — swipe up, then go straight to face down rather than lingering. “Mark Notes icon again” moves the spot; Remove goes back to the drawn home screen. If you ever see two clocks or the dock sitting too low, that copy was added to the Home Screen before this fix: delete its Notes icon, add it again from Safari, and set the screenshot up once more in the fresh copy.</p></section>' +
+          "<section><h3>The routine</h3><ol>" +
+          "<li>Open the app — it's already a blank note. Hand the phone over. A line that covers the whole routine: <em>“Type a song you're thinking of — artist and song — then delete it so I can't see it, and turn the phone face down.”</em></li>" +
+          "<li>They type it and delete it completely. Deleting is what arms the trick — nothing shows. Or arm it yourself: one secret tap on the <strong>checklist icon</strong>, bottom-left of the note's toolbar. That arms it just the same (and drops the keyboard), so you can take the phone back, tap it, and hand it over for the face-down — even if they only half-deleted the song, or didn't delete it at all.</li>" +
+          "<li><strong>Swipe up to close Notes</strong> (optional, and it sells the moment): start on the lower part of the note or its toolbar — a little above the very bottom edge — and swipe up. A home screen appears, exactly as if you'd closed the app, and the trick stays armed. Works straight after deleting, or after the checklist tap once the keyboard has dropped.</li>" +
+          "<li>They turn the phone face down — from the note or from the home screen, it makes no difference. " + delayWords() + " later their song starts playing, still face down.</li>" +
+          "<li>They pick it up: the screen is pure black and their song is already playing. Nothing shows what it is or where it is coming from.</li></ol></section>" +
+          "<section><h3>Good to know</h3><ul>" +
+          "<li>Deleting never loses the song — even select-all-delete. If they wipe it and type a different song, the new one wins, and it arms again when that one is deleted. Tapping “‹ Notes” after typing also arms it.</li>" +
+          "<li>The secret checklist tap only arms once a song has been typed, so a stray tap before anything's typed does nothing. If they start typing again after you've armed it, it disarms until the song is deleted or you tap the checklist icon again.</li>" +
+          "<li>The home screen is a stage set: tapping its <strong>Notes</strong> icon (or your marked Notes spot, on your own screenshot) reopens the note, still armed, but every other icon is a dummy or just picture — so swipe up, then go straight to face down rather than handing it over to explore. And start the swipe a little above the bottom edge: swipe from the very edge and the iPhone grabs it and closes the app for real, and then nothing can play — reopen Notes and start the routine again.</li>" +
+          "<li>If they pick the phone back up before the " + delayWords() + " are up, the countdown cancels — turn it face down again and it restarts.</li>" +
+          "<li>The lookup happens invisibly while they type. It needs internet.</li>" +
+          "<li>What plays is a roughly 30-second preview, looped behind the black screen. Tap the black screen to pause or resume — nothing shows either way.</li>" +
+          "</ul></section>" +
+          "<section><h3>Stopping the music</h3><ul>" +
+          "<li><strong>Volume up:</strong> wired in — on devices that report the button to the page (external keyboards, some Android/desktop browsers) pressing volume up stops playback and the screen stays black. Honest catch: an iPhone never tells a web page that its hardware volume buttons were pressed, so on your iPhone volume up will just make it louder. Use one of these instead:</li>" +
+          "<li><strong>Turn it face down again</strong> after it's been picked up — the music stops. This is the discreet physical one on iPhone.</li>" +
+          "<li>Tap the black screen to pause (tap again to resume), or use the lock-screen / headphone pause control.</li>" +
+          "<li>Triple-tap the top-left corner of the black screen (or long-press it) — stops the music and returns to a blank note, ready to repeat.</li></ul></section>" +
+          "<section><h3>If something's off</h3><ul>" +
+          "<li>Nothing happens face down: motion permission wasn't allowed on this copy of the app. Close and reopen it — the setup screen appears with the “Enable face-down detection” button — or press and hold the date (or the ••• button) for this guide, and allow motion before handing the phone over.</li>" +
+          "<li>No match or no internet: the screen still goes black, just silent. Triple-tap the top-left corner to reset to a blank note and go again.</li>" +
+          "<li>Music didn't start until pickup: the phone refused face-down autoplay that time; picking it up starts it, and tapping the black screen always works.</li></ul></section>" +
+          "<section><h3>Full screen</h3>" +
+          "<p>This is the standalone copy: open its link in Safari, tap Share, then “Add to Home Screen” — it lands there as “Notes” with a Notes icon and opens full screen, with no Muse banner or browser bars around it. The reveal is a pure black screen and the title stays Notes throughout.</p></section>" +
+          "<section><h3>Reset &amp; repeat</h3><ul>" +
+          "<li>In Notes, triple-tap the date at the top to clear. Press and hold the date — or the ••• button — to open this guide. On the fake home screen, tap Notes to go back or triple-tap the clock to reset (on your own screenshot, triple-tap the top-left corner where the clock is).</li>" +
+          "<li>On the black screen, triple-tap the top-left corner (or long-press it) to return to a blank note. Tapping anywhere else pauses or resumes.</li></ul></section>" +
+          '<button type="button" class="big-btn" id="guide-reset">Reset to a blank note</button>' +
+          "</div></div>";
+      }
+
+      function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+
+      // ---- swipe up to the fake home screen ----
+      // Starts inside the app (lower note / toolbar), never on the very
+      // bottom edge — the iPhone grabs that one itself and closes the
+      // app for real, and then nothing can play. Landing on the home
+      // screen changes nothing about the trick: still armed, face down
+      // still starts the countdown, tapping Notes reopens the note.
+      function reducedMotion() {
+        try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+      }
+      function ensureHomeUnder(scr) {
+        if (homeUnder && homeUnder.parentNode === app) return homeUnder;
+        homeUnder = document.createElement("div");
+        homeUnder.className = "home-under";
+        homeUnder.innerHTML = renderHome();
+        // A custom screenshot is fixed full-screen: scaling its layer
+        // would shrink it off the edges and jump when the swipe lands,
+        // so it only fades in. The drawn screen scales up as before.
+        homeUnder.style.transform = homeImg ? "none" : "scale(.94)";
+        homeUnder.style.opacity = ".75";
+        app.insertBefore(homeUnder, scr);
+        return homeUnder;
+      }
+      function goHome() {
+        if (S.screen === "home") return;
+        primeAudio(); // the swipe is a gesture: unlock audio for the reveal
+        var ta = document.getElementById("note-area");
+        if (ta) ta.blur();
+        var scr = app.querySelector(".screen");
+        S.screen = "home";
+        if (!scr || reducedMotion()) { render(); return; }
+        var under = ensureHomeUnder(scr);
+        under.style.transition = "transform .38s cubic-bezier(.32,.72,.24,1), opacity .38s ease";
+        under.style.transform = homeImg ? "none" : "scale(1)";
+        under.style.opacity = "1";
+        scr.style.transition = "transform .38s cubic-bezier(.32,.72,.24,1), opacity .38s ease, border-radius .38s ease";
+        scr.style.overflow = "hidden";
+        scr.style.borderRadius = "40px";
+        scr.style.transform = "translateY(-4%) scale(.8)";
+        scr.style.opacity = "0";
+        setTimeout(function () { if (S.screen === "home") render(); }, 400);
+      }
+      function openNoteFromHome() {
+        primeAudio();
+        S.screen = "note";
+        render();
+        if (reducedMotion()) return;
+        var scr = app.querySelector(".screen");
+        if (!scr) return;
+        scr.style.transform = "scale(.9) translateY(2%)";
+        scr.style.opacity = ".35";
+        scr.style.borderRadius = "36px";
+        scr.style.overflow = "hidden";
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            scr.style.transition = "transform .34s cubic-bezier(.32,.72,.24,1), opacity .34s ease, border-radius .34s ease";
+            scr.style.transform = "";
+            scr.style.opacity = "";
+            scr.style.borderRadius = "";
+            setTimeout(function () { scr.style.transition = ""; scr.style.overflow = ""; }, 380);
+          });
+        });
+      }
+      function snapBack(scr) {
+        if (!scr) return;
+        scr.style.transition = "transform .24s ease, opacity .24s ease, border-radius .24s ease";
+        scr.style.transform = "";
+        scr.style.opacity = "";
+        scr.style.borderRadius = "";
+        var under = homeUnder;
+        if (under) {
+          under.style.transition = "opacity .24s ease";
+          under.style.opacity = "0";
+          setTimeout(function () {
+            if (under.parentNode) under.parentNode.removeChild(under);
+            if (homeUnder === under) homeUnder = null;
+          }, 260);
+        }
+        setTimeout(function () { scr.style.transition = ""; scr.style.overflow = ""; }, 280);
+      }
+      document.addEventListener("pointerdown", function (e) {
+        if ((S.screen !== "note" && S.screen !== "list") || S.guideOpen || S.setupOpen) return;
+        if (e.isPrimary === false) return;
+        if (e.clientY < window.innerHeight * 0.42) return; // lower note / toolbar only
+        swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), dragging: false,
+          scr: app.querySelector(".screen") };
+      });
+      document.addEventListener("pointermove", function (e) {
+        if (!swipe || e.pointerId !== swipe.id || !swipe.scr) return;
+        var dy = e.clientY - swipe.y, dx = e.clientX - swipe.x;
+        if (!swipe.dragging) {
+          if (dy > -12 || Math.abs(dx) > Math.abs(dy)) return;
+          swipe.dragging = true;
+          primeAudio();
+          ensureHomeUnder(swipe.scr);
+          swipe.scr.style.transition = "none";
+          swipe.scr.style.overflow = "hidden";
+        }
+        if (dy >= 0) { swipe.scr.style.transform = ""; swipe.scr.style.borderRadius = ""; return; }
+        var pull = -dy;
+        swipe.scr.style.transform = "translateY(" + (dy * 0.45) + "px) scale(" + (1 - Math.min(0.14, pull / 1600)) + ")";
+        swipe.scr.style.borderRadius = Math.min(38, pull / 3) + "px";
+        if (homeUnder) {
+          if (!homeImg) homeUnder.style.transform = "scale(" + (0.94 + Math.min(0.06, pull / 2000)) + ")";
+          homeUnder.style.opacity = String(0.75 + Math.min(0.25, pull / 480));
+        }
+      });
+      function endSwipe(e, cancelled) {
+        if (!swipe || e.pointerId !== swipe.id) return;
+        var dy = e.clientY - swipe.y, dx = e.clientX - swipe.x;
+        var wasDragging = swipe.dragging, scr = swipe.scr, dt = Date.now() - swipe.t;
+        swipe = null;
+        if (!wasDragging) return;
+        suppressClickUntil = Date.now() + 500; // the release must not tap a toolbar button
+        if (!cancelled && dy <= -64 && Math.abs(dx) < 90 && dt < 900) goHome();
+        else snapBack(scr);
+      }
+      document.addEventListener("pointerup", function (e) { endSwipe(e, false); });
+      document.addEventListener("pointercancel", function (e) { endSwipe(e, true); });
+      document.addEventListener("click", function (e) {
+        if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+
+      function render() {
+        syncTitle();
+        // Preserve note focus/caret and scroll positions across re-renders
+        // (the guide/setup sensor readout re-renders on a poll).
+        var active = document.activeElement;
+        var wasNote = active && active.id === "note-area";
+        var selStart = wasNote ? active.selectionStart : null;
+        var selEnd = wasNote ? active.selectionEnd : null;
+        var scrollEl = app.querySelector(".scroll");
+        var scrollTop = scrollEl ? scrollEl.scrollTop : 0;
+        var sheetEl = app.querySelector(".sheet");
+        var sheetTop = sheetEl ? sheetEl.scrollTop : 0;
+
+        swipe = null; homeUnder = null; // any under-layer goes with the old DOM
+        var html = "";
+        if (S.screen === "note") html = renderNote();
+        else if (S.screen === "list") html = renderList();
+        else if (S.screen === "home") html = renderHome();
+        else if (S.screen === "black") html = renderBlack();
+        else if (S.screen === "splash") html = renderSplash();
+        else if (S.screen === "watch") html = renderWatch();
+        else if (S.screen === "feed") html = renderFeed();
+        if (S.guideOpen) html += renderGuide();
+        if (S.setupOpen) html += renderSetup();
+        html += renderMark();
+        app.innerHTML = html;
+
+        var newScroll = app.querySelector(".scroll");
+        if (newScroll && scrollTop) newScroll.scrollTop = scrollTop;
+        var newSheet = app.querySelector(".sheet");
+        if (newSheet && sheetTop) newSheet.scrollTop = sheetTop;
+        if (wasNote && S.screen === "note" && !S.guideOpen && !S.setupOpen) {
+          var ta = document.getElementById("note-area");
+          if (ta) { ta.focus(); try { ta.setSelectionRange(selStart, selEnd); } catch (e) {} }
+        }
+        bind();
+      }
+
+      function bind() {
+        // Notes editor
+        on("to-list", "click", function () {
+          prefetch(capture, 100);
+          var ta = document.getElementById("note-area");
+          if (ta) ta.blur();
+          if (capture.trim().length >= 2) { armReveal(); primeAudio(); }
+          S.screen = "list"; render();
+        });
+        // Secret press: one tap on the checklist icon (bottom-left of
+        // the note toolbar) arms the face-down reveal, same as deleting
+        // the song. Nothing shows. Only arms once a song has actually
+        // been captured, so a stray tap before anything is typed can't
+        // trigger the feed — and typing again still disarms, as before.
+        // Also rescues a half-deleted song: the full capture is kept.
+        on("checklist-btn", "click", function () {
+          if (capture.trim().length < 2) return;
+          prefetch(capture, 100);
+          var t = document.getElementById("note-area");
+          if (t) t.blur(); // keyboard away, ready to turn face down
+          armReveal(); primeAudio();
+        });
+        on("date-line", "click", function () { tripleTap("date", reset); });
+        bindLongPress(document.getElementById("date-line"), function () { S.guideOpen = true; render(); });
+        bindLongPress(document.getElementById("more-btn"), function () { S.guideOpen = true; render(); });
+        var ta = document.getElementById("note-area");
+        if (ta) {
+          ta.addEventListener("pointerdown", primeAudio);
+          ta.addEventListener("keydown", primeAudio);
+          ta.addEventListener("input", function () { onNoteChange(ta.value); });
+        }
+        on("new-note", "click", function () { var t = document.getElementById("note-area"); if (t) t.focus(); });
+        on("list-new", "click", function () { S.screen = "note"; render(); });
+        // Fake home screen: Notes reopens the note (still armed if it
+        // was); every other icon is a dummy that only presses in.
+        // Triple-tapping the clock resets, like the date in Notes.
+        Array.prototype.forEach.call(app.querySelectorAll("[data-app]"), function (el) {
+          el.addEventListener("click", function () {
+            if (el.getAttribute("data-app") === "Notes") openNoteFromHome();
+            else primeAudio();
+          });
+        });
+        on("home-clock", "click", function () { tripleTap("home-clock", reset); });
+        // Own screenshot: marked Notes spot reopens the note, triple-tap
+        // the clock corner resets, the rest is just picture.
+        on("custom-notes", "click", openNoteFromHome);
+        on("custom-reset", "click", function () { tripleTap("home-clock", reset); });
+        // Black reveal screen: tap pauses/resumes, triple-tap or
+        // long-press the top-left corner resets to a blank note.
+        on("black-tap", "click", function () {
+          if (Date.now() - longPressedAt < 600) return;
+          togglePlayer();
+        });
+        on("black-reset", "click", function () { tripleTap("black-reset", reset); });
+        bindLongPress(document.getElementById("black-reset"), reset);
+        // YouTube header / watch / feed (kept, no longer reached)
+        on("yt-logo", "click", function () { tripleTap("logo", reset); });
+        on("player-btn", "click", togglePlayer);
+        on("seek", "click", function (e) {
+          var rect = e.currentTarget.getBoundingClientRect();
+          seek(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)));
+        });
+        bindLongPress(document.getElementById("channel-avatar"), reset);
+        on("subscribe", "click", function () { S.subscribed = !S.subscribed; render(); });
+        on("like", "click", function () { S.liked = !S.liked; S.disliked = false; render(); });
+        on("dislike", "click", function () { S.disliked = !S.disliked; S.liked = false; render(); });
+        on("share", "click", function () {
+          S.toast = "Link copied to clipboard"; render();
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { S.toast = ""; if (S.screen === "watch") render(); }, 2200);
+        });
+        on("save", "click", function () { S.saved = !S.saved; render(); });
+        on("comments", "click", function () { S.commentsOpen = !S.commentsOpen; render(); });
+        Array.prototype.forEach.call(app.querySelectorAll("[data-upnext]"), function (el) {
+          el.addEventListener("click", function () {
+            var upNext = S.tracks.filter(function (t) { return !S.current || t.id !== S.current.id; });
+            var t = upNext[Number(el.getAttribute("data-upnext"))];
+            if (t) { startTrack(t, S.tracks); render(); }
+          });
+        });
+        Array.prototype.forEach.call(app.querySelectorAll("[data-feed]"), function (el) {
+          el.addEventListener("click", function () {
+            var t = S.feedTracks[Number(el.getAttribute("data-feed"))];
+            if (t) { startTrack(t, S.feedTracks); S.screen = "black"; render(); }
+          });
+        });
+        // Setup & guide
+        Array.prototype.forEach.call(app.querySelectorAll("[data-delay-step]"), function (el) {
+          el.addEventListener("click", function () {
+            setRevealDelay(revealDelaySec + Number(el.getAttribute("data-delay-step")));
+          });
+        });
+        on("enable-motion", "click", enableMotion);
+        on("simulate", "click", simulateFaceDown);
+        on("setup-close", "click", function () { setupDismissed = true; S.setupOpen = false; render(); });
+        on("setup-notnow", "click", function () { setupDismissed = true; S.setupOpen = false; render(); });
+        on("setup-done", "click", function () { S.setupOpen = false; render(); });
+        on("guide-close", "click", function () { S.guideOpen = false; render(); });
+        on("guide-reset", "click", reset);
+        // Own home screen controls (in both the guide and setup sheet).
+        Array.prototype.forEach.call(app.querySelectorAll(".home-choose"), function (el) {
+          el.addEventListener("click", function () {
+            var input = el.parentNode.querySelector(".home-file");
+            if (!input) return;
+            homePicking = true; // hold the sensor re-render while Photos is open
+            input.click();
+          });
+        });
+        Array.prototype.forEach.call(app.querySelectorAll(".home-file"), function (el) {
+          el.addEventListener("change", function () { chooseHomeFile(el.files && el.files[0]); });
+          el.addEventListener("cancel", function () { homePicking = false; });
+        });
+        Array.prototype.forEach.call(app.querySelectorAll(".home-mark"), function (el) {
+          el.addEventListener("click", function () {
+            pendingHomeImg = null; markPos = homePos; S.markOpen = true; render();
+          });
+        });
+        Array.prototype.forEach.call(app.querySelectorAll(".home-preview"), function (el) {
+          el.addEventListener("click", function () {
+            S.guideOpen = false; S.setupOpen = false; setupDismissed = true;
+            S.screen = "home"; render();
+          });
+        });
+        Array.prototype.forEach.call(app.querySelectorAll(".home-remove"), function (el) {
+          el.addEventListener("click", function () {
+            homeImg = null; homePos = null; pendingHomeImg = null;
+            saveHomeConfig();
+            homeMsg = "Removed — swipe up lands on the built-in home screen again.";
+            render();
+          });
+        });
+        on("mark-cancel", "click", function () { pendingHomeImg = null; S.markOpen = false; render(); });
+        on("mark-tap", "click", function (e) {
+          if (markSaving) return;
+          var rect = e.currentTarget.getBoundingClientRect();
+          markPos = {
+            x: Math.min(0.98, Math.max(0.02, (e.clientX - rect.left) / rect.width)),
+            y: Math.min(0.98, Math.max(0.02, (e.clientY - rect.top) / rect.height))
+          };
+          markSaving = true;
+          render(); // show the ring where they tapped, then save
+          setTimeout(commitMark, 650);
+        });
+      }
+
+      // Back from the photo picker without choosing (no cancel event on
+      // some iOS versions): resume the guide/setup re-render shortly,
+      // giving a chosen file's change event time to land first.
+      window.addEventListener("focus", function () {
+        if (homePicking) setTimeout(function () { homePicking = false; }, 1500);
+      });
+
+      render();
+    </script>
+  </body>
+</html>
